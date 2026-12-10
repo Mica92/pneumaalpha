@@ -35,6 +35,7 @@ import { Route as AuthenticatedPodcastRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedRecorridoRouteImport } from './routes/_authenticated/recorrido'
 import { Route as AuthenticatedReporteRouteImport } from './routes/_authenticated/reporte'
 import { Route as AuthenticatedUmbralRouteImport } from './routes/_authenticated/umbral'
+import { Route as CTokenRouteImport } from './routes/c/$token'
 import { Route as EditorialIndexRouteImport } from './routes/editorial/index'
 import { Route as EditorialPodcastRouteImport } from './routes/editorial/podcast'
 import { Route as AuthenticatedAdminAnaliticaRouteImport } from './routes/_authenticated/admin.analitica'
@@ -201,6 +202,11 @@ const AuthenticatedUmbralRoute = AuthenticatedUmbralRouteImport.update({
   id: '/umbral',
   path: '/umbral',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const CTokenRoute = CTokenRouteImport.update({
+  id: '/c/$token',
+  path: '/c/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EditorialIndexRoute = EditorialIndexRouteImport.update({
   id: '/editorial/',
@@ -423,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/recorrido': typeof AuthenticatedRecorridoRoute
   '/reporte': typeof AuthenticatedReporteRoute
   '/umbral': typeof AuthenticatedUmbralRoute
+  '/c/$token': typeof CTokenRoute
   '/editorial/podcast': typeof EditorialPodcastRoute
   '/editorial/': typeof EditorialIndexRoute
   '/admin/analitica': typeof AuthenticatedAdminAnaliticaRoute
@@ -481,6 +488,7 @@ export interface FileRoutesByTo {
   '/recorrido': typeof AuthenticatedRecorridoRoute
   '/reporte': typeof AuthenticatedReporteRoute
   '/umbral': typeof AuthenticatedUmbralRoute
+  '/c/$token': typeof CTokenRoute
   '/editorial/podcast': typeof EditorialPodcastRoute
   '/': typeof AuthenticatedIndexRoute
   '/editorial': typeof EditorialIndexRoute
@@ -544,6 +552,7 @@ export interface FileRoutesById {
   '/_authenticated/recorrido': typeof AuthenticatedRecorridoRoute
   '/_authenticated/reporte': typeof AuthenticatedReporteRoute
   '/_authenticated/umbral': typeof AuthenticatedUmbralRoute
+  '/c/$token': typeof CTokenRoute
   '/editorial/podcast': typeof EditorialPodcastRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/editorial/': typeof EditorialIndexRoute
@@ -608,6 +617,7 @@ export interface FileRouteTypes {
     | '/recorrido'
     | '/reporte'
     | '/umbral'
+    | '/c/$token'
     | '/editorial/podcast'
     | '/editorial/'
     | '/admin/analitica'
@@ -666,6 +676,7 @@ export interface FileRouteTypes {
     | '/recorrido'
     | '/reporte'
     | '/umbral'
+    | '/c/$token'
     | '/editorial/podcast'
     | '/'
     | '/editorial'
@@ -728,6 +739,7 @@ export interface FileRouteTypes {
     | '/_authenticated/recorrido'
     | '/_authenticated/reporte'
     | '/_authenticated/umbral'
+    | '/c/$token'
     | '/editorial/podcast'
     | '/_authenticated/'
     | '/editorial/'
@@ -772,6 +784,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TerminosRoute: typeof TerminosRoute
   UsoDeIaRoute: typeof UsoDeIaRoute
+  CTokenRoute: typeof CTokenRoute
   EditorialPodcastRoute: typeof EditorialPodcastRoute
   EditorialIndexRoute: typeof EditorialIndexRoute
   ApiPodcastSpeechRoute: typeof ApiPodcastSpeechRoute
@@ -964,6 +977,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/umbral'
       preLoaderRoute: typeof AuthenticatedUmbralRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/c/$token': {
+      id: '/c/$token'
+      path: '/c/$token'
+      fullPath: '/c/$token'
+      preLoaderRoute: typeof CTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/editorial/': {
       id: '/editorial/'
@@ -1338,6 +1358,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TerminosRoute: TerminosRoute,
   UsoDeIaRoute: UsoDeIaRoute,
+  CTokenRoute: CTokenRoute,
   EditorialPodcastRoute: EditorialPodcastRoute,
   EditorialIndexRoute: EditorialIndexRoute,
   ApiPodcastSpeechRoute: ApiPodcastSpeechRoute,

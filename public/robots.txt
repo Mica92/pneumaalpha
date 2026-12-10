@@ -6,5 +6,6 @@ Disallow: /recorrido
 Disallow: /reporte
 Disallow: /admin/
 Disallow: /api/
+Disallow: /c/
 
 Sitemap: https://app.kionas.app/sitemap.xml

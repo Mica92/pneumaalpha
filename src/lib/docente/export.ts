@@ -257,9 +257,9 @@ function pdfBlock(n: RootContent): PdfNode[] {
   }
 }
 
-function pdfDoc(content: PdfNode[], size: PageSize, title: string): PdfNode {
+function pdfDoc(content: PdfNode[], size: PageSize, title: string, brand = "Kionas Docente"): PdfNode {
   return {
-    info: { title, creator: "Kionas Docente" },
+    info: { title, creator: brand },
     pageSize: size,
     pageMargins: [58, 56, 58, 60],
     content,
@@ -272,20 +272,20 @@ function pdfDoc(content: PdfNode[], size: PageSize, title: string): PdfNode {
     },
     footer: (page: number, pages: number) => ({
       columns: [
-        { text: "Kionas Docente", fontSize: 8, color: "#888888", margin: [58, 0, 0, 0] },
+        { text: brand, fontSize: 8, color: "#888888", margin: [58, 0, 0, 0] },
         { text: `${page} / ${pages}`, alignment: "right", fontSize: 8, color: "#888888", margin: [0, 0, 58, 0] },
       ],
     }),
   };
 }
 
-export async function markdownToPdfBlob(md: string, size: PageSize, title: string, extra: PdfNode[] = []): Promise<Blob> {
+export async function markdownToPdfBlob(md: string, size: PageSize, title: string, extra: PdfNode[] = [], brand?: string): Promise<Blob> {
   const pdfMake = await loadPdfMake();
   const root = parse(md);
   const content = [...root.children.flatMap(pdfBlock), ...extra];
   return new Promise<Blob>((resolve, reject) => {
     try {
-      pdfMake.createPdf(pdfDoc(content, size, title)).getBlob((b: Blob) => resolve(b));
+      pdfMake.createPdf(pdfDoc(content, size, title, brand)).getBlob((b: Blob) => resolve(b));
     } catch (e) {
       reject(e);
     }

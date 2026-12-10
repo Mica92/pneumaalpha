@@ -28,6 +28,7 @@ import { sceneOf } from "@/lib/scenes";
 
 import { PhilosopherProfilePanel } from "@/components/philosopher-profile";
 import { ShareFragmentButton } from "@/components/share-fragment";
+import { ExportShareDialog } from "@/components/export-share-dialog";
 import { suggestionsFor } from "@/lib/suggestions";
 
 import {
@@ -182,6 +183,7 @@ function ChatBody({
   const [migrating, setMigrating] = useState<PhilosopherId | null>(null);
   const [activeTopic, setActiveTopic] = useState<TopicId | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [composerText, setComposerText] = useState(autoSend ? "" : (initialPrompt ?? ""));
   const [atBottom, setAtBottom] = useState(true);
   const {
@@ -689,6 +691,9 @@ function ChatBody({
               >
                 {t("chat.migrate")}
               </HeaderAction>
+              <HeaderAction onClick={() => setExportOpen(true)}>
+                {lang === "es" ? "Exportar / Compartir" : "Export / Share"}
+              </HeaderAction>
               {philosopher === "aquinas" && <CorpusBadge />}
               <HeaderAction
                 onClick={async () => {
@@ -762,6 +767,14 @@ function ChatBody({
                       }}
                     >
                       {lang === "es" ? "Panel de reflexión" : "Reflection panel"}
+                    </MenuItem>
+                    <MenuItem
+                      onClick={() => {
+                        setExportOpen(true);
+                        setActionsOpen(false);
+                      }}
+                    >
+                      {lang === "es" ? "Exportar / Compartir" : "Export / Share"}
                     </MenuItem>
                     {philosopher === "aquinas" && (
                       <div className="px-3 py-2.5">
@@ -1106,6 +1119,13 @@ function ChatBody({
           </div>
         )}
 
+        <ExportShareDialog
+          open={exportOpen}
+          onOpenChange={setExportOpen}
+          philosopher={philosopher}
+          philosopherName={meta.name}
+          lang={lang}
+        />
         {archiveOpen && (
           <div
             className="fixed inset-0 z-50 flex justify-end bg-background/70 backdrop-blur-xl fade-up"

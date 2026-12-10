@@ -317,7 +317,7 @@ Devuelve JSON: {"intro": string, "items": [{"text": string, "detail": string}]}`
     const analyses = { ...(src.analyses ?? {}), [data.op]: result };
     const { error } = await context.supabase
       .from("academic_sources")
-      .update({ analyses: analyses as unknown as Json })
+      .update({ analyses: analyses as unknown as NonNullable<Json> })
       .eq("id", src.id)
       .eq("user_id", context.userId);
     if (error) throw error;
@@ -364,7 +364,7 @@ Devuelve JSON: {"intro": string (síntesis del contraste), "items": [{"group": "
     };
     const { error } = await context.supabase
       .from("academic_sources")
-      .update({ analyses: { ...(a.analyses ?? {}), [key]: result } as unknown as Json })
+      .update({ analyses: { ...(a.analyses ?? {}), [key]: result } as unknown as NonNullable<Json> })
       .eq("id", a.id)
       .eq("user_id", context.userId);
     if (error) throw error;
