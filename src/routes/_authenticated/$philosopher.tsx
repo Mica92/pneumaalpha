@@ -7,7 +7,7 @@ import { PHILOSOPHERS, isPhilosopherId, type PhilosopherId } from "@/lib/philoso
 import { entityForChat } from "@/lib/atlas";
 import { useJourney } from "@/lib/atlas/use-journey";
 import { SITE_URL, WEBSITE_URL } from "@/lib/site";
-import { readQuestion, validateQid } from "@/lib/question-handoff";
+import { claimQuestion, readQuestion, validateQid } from "@/lib/question-handoff";
 
 
 /** Direcciones públicas que hoy pertenecen al sitio institucional independiente. */
@@ -69,9 +69,14 @@ function PhilosopherChat() {
   const { philosopher } = useParams({ from: "/_authenticated/$philosopher" });
   const { qid } = Route.useSearch();
   const [q, setQ] = useState<string | undefined>(undefined);
+  const [autoSend, setAutoSend] = useState(false);
+  const [handoffRead, setHandoffRead] = useState(false);
   useEffect(() => {
+    const fresh = claimQuestion(qid, philosopher);
     setQ(readQuestion(qid));
-  }, [qid]);
+    setAutoSend((prev) => prev || fresh);
+    setHandoffRead(true);
+  }, [qid, philosopher]);
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { add } = useJourney();
@@ -90,7 +95,7 @@ function PhilosopherChat() {
   }, [philosopher, user?.id]);
 
 
-  if (loading || !user || !isPhilosopherId(philosopher)) {
+  if (loading || !user || !isPhilosopherId(philosopher) || !handoffRead) {
     return (
       <main className="flex min-h-screen items-center justify-center">
         <GreekGlyph className="font-serif text-3xl text-primary ember-breathe" />
@@ -102,7 +107,8 @@ function PhilosopherChat() {
     <ChatWindow
       userId={user.id}
       philosopher={philosopher}
-      initialPrompt={q}
+      initialPrompt={autoSend ? q : undefined}
+      autoSend={autoSend}
       onSignOut={() => navigate({ to: "/" })}
     />
   );

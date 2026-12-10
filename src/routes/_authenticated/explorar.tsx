@@ -268,6 +268,7 @@ function ExplorePage() {
                   philosopher={chosen.id}
                   embedded
                   initialPrompt={sentPrompt}
+                  autoSend
                   onSignOut={() => void supabase.auth.signOut()}
                 />
               </div>

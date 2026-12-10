@@ -27,6 +27,23 @@ export function readQuestion(id?: string): string | undefined {
   }
 }
 
+/**
+ * Returns true only the first time a handed-over question is used for a given
+ * scope (e.g. one philosopher), so reloads and back-navigation never resend it.
+ */
+export function claimQuestion(id: string | undefined, scope: string): boolean {
+  if (typeof window === "undefined" || !id) return false;
+  try {
+    const key = `${PREFIX}${id}.sent.${scope}`;
+    if (window.sessionStorage.getItem(key)) return false;
+    if (!window.sessionStorage.getItem(PREFIX + id)) return false;
+    window.sessionStorage.setItem(key, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Search-param validator shared by every screen that receives a question. */
 export function validateQid(search: Record<string, unknown>): { qid?: string } {
   return typeof search.qid === "string" && search.qid ? { qid: search.qid.slice(0, 16) } : {};

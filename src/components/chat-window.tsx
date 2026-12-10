@@ -98,6 +98,8 @@ type Props = {
   embedded?: boolean;
   /** Pre-fills the composer, e.g. when arriving from a philosophical path. */
   initialPrompt?: string;
+  /** Sends initialPrompt once as the first message instead of only pre-filling it. */
+  autoSend?: boolean;
 };
 
 export function ChatWindow({
@@ -106,6 +108,7 @@ export function ChatWindow({
   onSignOut,
   embedded = false,
   initialPrompt,
+  autoSend = false,
 }: Props) {
   const loadFn = useServerFn(loadMessages);
   const clearFn = useServerFn(clearConversation);
@@ -135,6 +138,7 @@ export function ChatWindow({
       embedded={embedded}
       initial={initial as UIMessage[]}
       initialPrompt={initialPrompt}
+      autoSend={autoSend}
       onClear={async () => {
         await clearFn({ data: { philosopher } });
         toast.success(t("chat.cleared"));
@@ -152,6 +156,7 @@ function ChatBody({
   onSignOut,
   embedded = false,
   initialPrompt,
+  autoSend = false,
 }: {
   philosopher: PhilosopherId;
   initial: UIMessage[];
@@ -159,6 +164,7 @@ function ChatBody({
   onSignOut: () => void;
   embedded?: boolean;
   initialPrompt?: string;
+  autoSend?: boolean;
 }) {
   const sendFn = useServerFn(sendChat);
   const historyFn = useServerFn(loadFullHistory);
@@ -175,7 +181,7 @@ function ChatBody({
   const [migrating, setMigrating] = useState<PhilosopherId | null>(null);
   const [activeTopic, setActiveTopic] = useState<TopicId | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
-  const [composerText, setComposerText] = useState(initialPrompt ?? "");
+  const [composerText, setComposerText] = useState(autoSend ? "" : (initialPrompt ?? ""));
   const [atBottom, setAtBottom] = useState(true);
   const {
     data: history,
@@ -282,6 +288,20 @@ function ChatBody({
     },
     [isLoading, philosopher, sendMessage],
   );
+
+  // A question handed over from another screen is asked once, automatically.
+  const autoSentRef = useRef(false);
+  useEffect(() => {
+    if (!autoSend || !initialPrompt?.trim() || autoSentRef.current || status !== "ready") return;
+    autoSentRef.current = true;
+    void sendText(initialPrompt);
+  }, [autoSend, initialPrompt, status, sendText]);
+  // If that first answer fails, keep the question ready to resend.
+  useEffect(() => {
+    if (error && autoSentRef.current && initialPrompt) {
+      setComposerText((prev) => prev || initialPrompt);
+    }
+  }, [error, initialPrompt]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
