@@ -26,6 +26,7 @@ import { Route as AuthenticatedDialogosRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDocenteRouteImport } from './routes/_authenticated/docente'
 import { Route as AuthenticatedExploradorRouteImport } from './routes/_authenticated/explorador'
 import { Route as AuthenticatedExplorarRouteImport } from './routes/_authenticated/explorar'
+import { Route as AuthenticatedLaboratorioRouteImport } from './routes/_authenticated/laboratorio'
 import { Route as AuthenticatedMesaRouteImport } from './routes/_authenticated/mesa'
 import { Route as AuthenticatedMiMapaRouteImport } from './routes/_authenticated/mi-mapa'
 import { Route as AuthenticatedModoSocratesRouteImport } from './routes/_authenticated/modo-socrates'
@@ -157,6 +158,12 @@ const AuthenticatedExplorarRoute = AuthenticatedExplorarRouteImport.update({
   path: '/explorar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLaboratorioRoute =
+  AuthenticatedLaboratorioRouteImport.update({
+    id: '/laboratorio',
+    path: '/laboratorio',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMesaRoute = AuthenticatedMesaRouteImport.update({
   id: '/mesa',
   path: '/mesa',
@@ -420,6 +427,7 @@ export interface FileRoutesByFullPath {
   '/docente': typeof AuthenticatedDocenteRouteWithChildren
   '/explorador': typeof AuthenticatedExploradorRoute
   '/explorar': typeof AuthenticatedExplorarRoute
+  '/laboratorio': typeof AuthenticatedLaboratorioRoute
   '/mesa': typeof AuthenticatedMesaRoute
   '/mi-mapa': typeof AuthenticatedMiMapaRoute
   '/modo-socrates': typeof AuthenticatedModoSocratesRoute
@@ -479,6 +487,7 @@ export interface FileRoutesByTo {
   '/conocimiento': typeof AuthenticatedConocimientoRoute
   '/explorador': typeof AuthenticatedExploradorRoute
   '/explorar': typeof AuthenticatedExplorarRoute
+  '/laboratorio': typeof AuthenticatedLaboratorioRoute
   '/mesa': typeof AuthenticatedMesaRoute
   '/mi-mapa': typeof AuthenticatedMiMapaRoute
   '/modo-socrates': typeof AuthenticatedModoSocratesRoute
@@ -543,6 +552,7 @@ export interface FileRoutesById {
   '/_authenticated/docente': typeof AuthenticatedDocenteRouteWithChildren
   '/_authenticated/explorador': typeof AuthenticatedExploradorRoute
   '/_authenticated/explorar': typeof AuthenticatedExplorarRoute
+  '/_authenticated/laboratorio': typeof AuthenticatedLaboratorioRoute
   '/_authenticated/mesa': typeof AuthenticatedMesaRoute
   '/_authenticated/mi-mapa': typeof AuthenticatedMiMapaRoute
   '/_authenticated/modo-socrates': typeof AuthenticatedModoSocratesRoute
@@ -608,6 +618,7 @@ export interface FileRouteTypes {
     | '/docente'
     | '/explorador'
     | '/explorar'
+    | '/laboratorio'
     | '/mesa'
     | '/mi-mapa'
     | '/modo-socrates'
@@ -667,6 +678,7 @@ export interface FileRouteTypes {
     | '/conocimiento'
     | '/explorador'
     | '/explorar'
+    | '/laboratorio'
     | '/mesa'
     | '/mi-mapa'
     | '/modo-socrates'
@@ -730,6 +742,7 @@ export interface FileRouteTypes {
     | '/_authenticated/docente'
     | '/_authenticated/explorador'
     | '/_authenticated/explorar'
+    | '/_authenticated/laboratorio'
     | '/_authenticated/mesa'
     | '/_authenticated/mi-mapa'
     | '/_authenticated/modo-socrates'
@@ -913,6 +926,13 @@ declare module '@tanstack/react-router' {
       path: '/explorar'
       fullPath: '/explorar'
       preLoaderRoute: typeof AuthenticatedExplorarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/laboratorio': {
+      id: '/_authenticated/laboratorio'
+      path: '/laboratorio'
+      fullPath: '/laboratorio'
+      preLoaderRoute: typeof AuthenticatedLaboratorioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mesa': {
@@ -1295,6 +1315,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDocenteRoute: typeof AuthenticatedDocenteRouteWithChildren
   AuthenticatedExploradorRoute: typeof AuthenticatedExploradorRoute
   AuthenticatedExplorarRoute: typeof AuthenticatedExplorarRoute
+  AuthenticatedLaboratorioRoute: typeof AuthenticatedLaboratorioRoute
   AuthenticatedMesaRoute: typeof AuthenticatedMesaRoute
   AuthenticatedMiMapaRoute: typeof AuthenticatedMiMapaRoute
   AuthenticatedModoSocratesRoute: typeof AuthenticatedModoSocratesRoute
@@ -1327,6 +1348,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDocenteRoute: AuthenticatedDocenteRouteWithChildren,
   AuthenticatedExploradorRoute: AuthenticatedExploradorRoute,
   AuthenticatedExplorarRoute: AuthenticatedExplorarRoute,
+  AuthenticatedLaboratorioRoute: AuthenticatedLaboratorioRoute,
   AuthenticatedMesaRoute: AuthenticatedMesaRoute,
   AuthenticatedMiMapaRoute: AuthenticatedMiMapaRoute,
   AuthenticatedModoSocratesRoute: AuthenticatedModoSocratesRoute,

@@ -691,6 +691,9 @@ function ChatBody({
               >
                 {t("chat.migrate")}
               </HeaderAction>
+              <HeaderAction onClick={() => void navigate({ to: "/laboratorio", search: { from: philosopher } })}>
+                {lang === "es" ? "Laboratorio" : "Lab"}
+              </HeaderAction>
               <HeaderAction onClick={() => setExportOpen(true)}>
                 {lang === "es" ? "Exportar / Compartir" : "Export / Share"}
               </HeaderAction>

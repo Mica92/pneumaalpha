@@ -112,6 +112,37 @@ export type Database = {
         }
         Relationships: []
       }
+      argument_maps: {
+        Row: {
+          created_at: string
+          doc: NonNullable<Json>
+          id: string
+          question: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          doc?: NonNullable<Json>
+          id?: string
+          question?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          doc?: NonNullable<Json>
+          id?: string
+          question?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       conversation_shares: {
         Row: {
           content_md: string

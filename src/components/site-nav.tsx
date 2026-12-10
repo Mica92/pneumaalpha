@@ -17,6 +17,7 @@ const PRIMARY: readonly NavItem[] = [
   { to: "/explorar", es: "Explorar ideas", en: "Explore ideas" },
   { to: "/filosofos", es: "Filósofos", en: "Philosophers" },
   { to: "/comparar", es: "Comparar filósofos", en: "Compare philosophers" },
+  { to: "/laboratorio", es: "Laboratorio de argumentos", en: "Argument Lab" },
   { to: "/mi-mapa", es: "Mi mapa de ideas", en: "My idea map" },
   { to: "/ideas", es: "Ideas", en: "Ideas" },
   { to: "/editorial", es: "Editorial", en: "Editorial" },

@@ -113,4 +113,4 @@
 - [x] P0: pregunta del Oráculo/Explorar se envía sola al elegir filósofo, una sola vez (sin reenvío al recargar)
 - [x] P1: profundidad progresiva (Breve/Equilibrado/Profundo), nombres del menú, portada simplificada con ejemplo educativo, contraste en modo oscuro
 - [x] P2: PDF de conversación y síntesis, enlaces privados revocables (copia fija, caducidad 7/30 días o nunca, sin indexar)
-- [ ] P3: motor socrático, laboratorio de argumentos, confrontación, revisión y transferencia
+- [x] P3: motor socrático adaptativo (intervenciones A–F y andamiaje), Laboratorio de argumentos con extracción y orígenes, confrontación entre pensadores, cierre con revisión y caso de transferencia

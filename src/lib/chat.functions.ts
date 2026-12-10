@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { DEFAULT_DEPTH, depthDirective, recentWindow, stageFor } from "@/lib/depth";
+import { scaffoldDirective, scaffoldLevel } from "@/lib/socratic.shared";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
@@ -158,7 +159,12 @@ export const sendChat = createServerFn({ method: "POST" })
       .filter((m) => m.role === "user")
       .map((m) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("\n"));
     const depth = data.depth ?? DEFAULT_DEPTH;
-    const depthBlock = depthDirective(stageFor(userTexts, depth), depth, data.language ?? "es");
+    const lang = data.language ?? "es";
+    const pedagogy =
+      lang === "es"
+        ? "PEDAGOGÍA: elige la intervención más útil para el último mensaje (aclarar un concepto, nombrar un posible supuesto, mostrar una consecuencia, un contraejemplo, explicar con un ejemplo o sintetizar). No atribuyas al usuario creencias que no expresó; confronta con respeto."
+        : "PEDAGOGY: choose the most useful move for the last message (clarify a concept, name a possible assumption, show a consequence, a counterexample, explain with an example, or synthesize). Never attribute beliefs the user did not express; challenge respectfully.";
+    const depthBlock = `${depthDirective(stageFor(userTexts, depth), depth, lang)}\n\n${pedagogy}\n${scaffoldDirective(scaffoldLevel(userTexts), lang)}`;
     const baseSystem = buildSystemPrompt(
       philosopher,
       memoryLines,
@@ -168,7 +174,6 @@ export const sendChat = createServerFn({ method: "POST" })
     );
 
     // Safety layer: evaluated before the philosophical persona speaks.
-    const lang = data.language ?? "es";
     const flagged = detectSafety(lastUserText);
     const safetyDirective =
       flagged === "crisis"

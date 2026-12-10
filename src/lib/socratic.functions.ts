@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { generateText } from "ai";
 import { z } from "zod";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
-import { SOCRATIC_SUMMARY, SOCRATIC_SYSTEM } from "@/lib/socratic.shared";
+import { SOCRATIC_SUMMARY, SOCRATIC_SYSTEM, scaffoldDirective, scaffoldLevel } from "@/lib/socratic.shared";
 
 const TurnSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -29,7 +29,7 @@ export const socraticReply = createServerFn({ method: "POST" })
 
     const system = data.summarize
       ? `${SOCRATIC_SYSTEM[lang]}\n\n${SOCRATIC_SUMMARY[lang]}`
-      : SOCRATIC_SYSTEM[lang];
+      : `${SOCRATIC_SYSTEM[lang]}\n\n${scaffoldDirective(scaffoldLevel(data.turns.filter((t) => t.role === "user").map((t) => t.text)), lang)}`;
 
     const { text } = await generateText({
       model,
