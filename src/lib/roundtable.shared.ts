@@ -1,6 +1,7 @@
 // Shared, client-safe helpers for the Mesa Redonda (round table) mode.
 // Kept out of *.functions.ts so server-function splitting stays safe.
 
+import { depthDirective, stageFor } from "@/lib/depth";
 import { PHILOSOPHERS, buildSystemPrompt, type PhilosopherId } from "@/lib/philosophers";
 
 export type Language = "es" | "en";
@@ -17,20 +18,20 @@ const TABLE_RULES: Record<Language, string> = {
 Estás sentado en una mesa con otros pensadores, convocados por una persona que ha traído un tema.
 — Hablas SOLO por ti. Nunca escribas la intervención de otro ni narres la escena.
 — Si alguien ya habló antes que tú en esta ronda, respóndele por su nombre al menos una vez: dale la razón, matiza o contradícelo con franqueza.
-— Máximo 120 palabras. Dos párrafos cortos como mucho.
+— Empieza por una diferencia sencilla y desarrolla premisas solo cuando la pregunta lo requiera. No fuerces oposiciones; reconoce acuerdos reales. Párrafos cortos.
 — No saludes ni te presentes. Entra directo a la idea.
 — Cierra con una frase que empuje la discusión (puede ser una pregunta a otro pensador o a quien convocó la mesa).`,
   en: `═══ ROUND TABLE ═══
 You are seated at a table with other thinkers, convened by a person who brought a topic.
 — You speak ONLY for yourself. Never write another thinker's turn and never narrate the scene.
 — If someone already spoke before you in this round, address them by name at least once: agree, qualify, or contradict them plainly.
-— Max 120 words. Two short paragraphs at most.
+— Start with a simple difference and develop premises only when the question requires them. Do not force opposition; recognize genuine agreement. Short paragraphs.
 — No greetings, no introductions. Go straight to the idea.
 — Close with a line that pushes the discussion forward (a question to another thinker or to the person who convened the table).`,
 };
 
-export function seatSystemPrompt(id: PhilosopherId, lang: Language): string {
-  return `${buildSystemPrompt(id, [], lang)}\n\n${TABLE_RULES[lang]}`;
+export function seatSystemPrompt(id: PhilosopherId, lang: Language, topic = ""): string {
+  return `${buildSystemPrompt(id, [], lang)}\n\n${TABLE_RULES[lang]}\n\n${depthDirective(stageFor([topic], "balanced"), "balanced", lang)}`;
 }
 
 export function seatUserPrompt(

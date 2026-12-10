@@ -32,4 +32,15 @@ describe("progressive depth", () => {
     assert.equal(recentWindow(Array.from({ length: 30 }, (_, i) => i)).length, 16);
     assert.deepEqual(recentWindow([1, 2]), [1, 2]);
   });
+  it("addresses an advanced Husserl question directly on the first turn", () => {
+    assert.equal(stageFor(["¿Qué relación existe entre intencionalidad, epoché y constitución trascendental?"], "balanced"), "deepening");
+    assert.equal(stageFor(["How do intentionality, epoché and transcendental constitution relate?"], "balanced"), "deepening");
+  });
+  it("returns to simplicity when the user expresses confusion", () => {
+    assert.equal(stageFor([long(80), "No entiendo; explícalo sin tecnicismos"], "deep"), "opening");
+    assert.equal(stageFor([long(80), "I don't understand; explain it with no jargon"], "deep"), "opening");
+  });
+  it("keeps an explicitly brief answer brief even for technical questions", () => {
+    assert.equal(stageFor(["Explica brevemente la intencionalidad, la epoché y la constitución trascendental"], "deep"), "opening");
+  });
 });

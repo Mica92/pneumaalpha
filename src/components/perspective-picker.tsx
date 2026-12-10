@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { PHILOSOPHER_LIST, type PhilosopherId } from "@/lib/philosophers";
+import { PHILOSOPHER_LIST, PHILOSOPHER_ALIASES, normalizePhilosopherText, type PhilosopherId } from "@/lib/philosophers";
 import { profileOf } from "@/lib/portraits";
 import {
   ERA_LABELS,
@@ -8,6 +8,7 @@ import {
   LEVEL_LABELS,
   LEVEL_ORDER,
   MOVEMENT_LABELS,
+  MOVEMENT_DESCRIPTIONS,
   POLITICS_LABELS,
   POLITICS_ORDER,
   REGION_LABELS,
@@ -124,7 +125,7 @@ export function PerspectivePicker({
   };
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizePhilosopherText(query.trim());
     const filtered = PHILOSOPHER_LIST.map((p) => p.id).filter((id) => {
       const facet = FACETS[id];
       const pol = politicsOf(id);
@@ -141,8 +142,9 @@ export function PerspectivePicker({
       const p = PHILOSOPHER_LIST.find((x) => x.id === id);
       if (!p) return false;
       const profile = profileOf(id);
-      const hay = [
+      const hay = normalizePhilosopherText([
         p.name,
+        ...(PHILOSOPHER_ALIASES[id] ?? []),
         p.subtitle[lang],
         ...(profile?.expertise ?? []).map((e) => e[lang]),
         ...(facet?.families ?? []).map((f) => FAMILY_LABELS[f][lang]),
@@ -151,8 +153,7 @@ export function PerspectivePicker({
         reg ? REGION_LABELS[reg][lang] : "",
         trad ? TRADITION_LABELS[trad][lang] : "",
       ]
-        .join(" ")
-        .toLowerCase();
+        .join(" "));
       return hay.includes(q);
     });
 
@@ -260,6 +261,7 @@ export function PerspectivePicker({
               </FilterChip>
             ))}
           </FilterGroup>
+                {movements.map((m) => MOVEMENT_DESCRIPTIONS[m] ? <p key={`scope-${m}`} className="text-micro leading-relaxed text-muted-foreground">{MOVEMENT_DESCRIPTIONS[m]?.[lang]}</p> : null)}
 
           <FilterGroup
             label={es ? "Origen" : "Origin"}

@@ -32,6 +32,7 @@ export type AtlasEntity = {
 };
 
 export type AtlasRelation = {
+  sourceUrl?: string;
   source: string;
   target: string;
   kind: RelationKind;

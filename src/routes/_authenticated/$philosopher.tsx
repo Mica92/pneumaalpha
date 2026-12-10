@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/$philosopher")({
     }
     const p = PHILOSOPHERS[id as PhilosopherId];
     const title = `Conversa con ${p.name} — Kionas`;
-    const description = `${p.blurb.es} Diálogo bilingüe (ES / EN) con ${p.name}, reconstruido como conciencia viva.`;
+    const description = `${p.blurb.es} Diálogo bilingüe (ES / EN) desde una reconstrucción filosófica fundamentada de ${p.name}.`;
     const url = `${SITE_URL}/${id}`;
     return {
       meta: [
@@ -47,6 +47,7 @@ export const Route = createFileRoute("/_authenticated/$philosopher")({
         { property: "og:description", content: description },
         { property: "og:type", content: "profile" },
         { property: "og:url", content: url },
+        { name: "twitter:card", content: "summary" },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [

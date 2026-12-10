@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { SITE_URL } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PHILOSOPHERS, PHILOSOPHER_LIST, type PhilosopherId } from "@/lib/philosophers";
+import { PHILOSOPHERS, PHILOSOPHER_LIST, PHILOSOPHER_ALIASES, normalizePhilosopherText, type PhilosopherId } from "@/lib/philosophers";
 import { profileOf } from "@/lib/portraits";
 import {
   CATEGORIES,
@@ -11,6 +11,7 @@ import {
   LEVEL_LABELS,
   LEVEL_ORDER,
   MOVEMENT_LABELS,
+  MOVEMENT_DESCRIPTIONS,
   POLITICS_LABELS,
   POLITICS_ORDER,
   eraOf,
@@ -130,7 +131,7 @@ function PhilosophersIndex() {
 
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizePhilosopherText(query.trim());
     const pool =
       cat === "all"
         ? PHILOSOPHER_LIST.map((p) => p.id)
@@ -148,8 +149,9 @@ function PhilosophersIndex() {
       const p = PHILOSOPHER_LIST.find((x) => x.id === id);
       if (!p) return false;
       const profile = profileOf(id);
-      const hay = [
+      const hay = normalizePhilosopherText([
         p.name,
+        ...(PHILOSOPHER_ALIASES[id] ?? []),
         p.subtitle[lang],
         p.blurb[lang],
         profile?.years ?? "",
@@ -158,8 +160,7 @@ function PhilosophersIndex() {
         ...(facet?.movements ?? []).map((m) => MOVEMENT_LABELS[m][lang]),
         pol ? POLITICS_LABELS[pol][lang] : "",
       ]
-        .join(" ")
-        .toLowerCase();
+        .join(" "));
       return hay.includes(q);
     });
 
@@ -355,6 +356,7 @@ function PhilosophersIndex() {
                     </FilterChip>
                   ))}
                 </FilterGroup>
+                {movements.map((m) => MOVEMENT_DESCRIPTIONS[m] ? <p key={`scope-${m}`} className="text-micro leading-relaxed text-muted-foreground">{MOVEMENT_DESCRIPTIONS[m]?.[lang]}</p> : null)}
 
                 <FilterGroup label={es ? "Época" : "Era"}>
                   {ERA_IDS.map((e) => (

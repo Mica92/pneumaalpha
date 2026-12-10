@@ -6,6 +6,7 @@ import { EXTRA_PHILOSOPHERS, type ExtraPhilosopherId } from "@/lib/philosophers-
 import { WAVE3_PHILOSOPHERS, type Wave3PhilosopherId } from "@/lib/philosophers-wave3";
 import { WAVE4_PHILOSOPHERS, type Wave4PhilosopherId } from "@/lib/philosophers-wave4";
 import { WAVE5_PHILOSOPHERS, type Wave5PhilosopherId } from "@/lib/philosophers-wave5";
+import { WAVE6_PHILOSOPHERS, type Wave6PhilosopherId } from "@/lib/philosophers-wave6";
 import { ANCHOR_PHILOSOPHERS, type AnchorPhilosopherId } from "@/lib/philosophers-anchors";
 
 export type PhilosopherId =
@@ -14,6 +15,7 @@ export type PhilosopherId =
   | Wave3PhilosopherId
   | Wave4PhilosopherId
   | Wave5PhilosopherId
+  | Wave6PhilosopherId
   | "heidegger"
   | "schopenhauer"
   | "james"
@@ -625,6 +627,7 @@ export const PHILOSOPHERS: Record<PhilosopherId, Philosopher> = {
   ...WAVE3_PHILOSOPHERS,
   ...WAVE4_PHILOSOPHERS,
   ...WAVE5_PHILOSOPHERS,
+  ...WAVE6_PHILOSOPHERS,
   heidegger: {
     id: "heidegger",
     name: "Heidegger",
@@ -1020,6 +1023,14 @@ export const PHILOSOPHERS: Record<PhilosopherId, Philosopher> = {
 
 export const PHILOSOPHER_LIST = Object.values(PHILOSOPHERS);
 
+export const PHILOSOPHER_ALIASES: Partial<Record<PhilosopherId, readonly string[]>> = {
+  zenkovsky: ["Vasilii Zenkovsky", "Vasili Zenkovsky", "Vassili Zenkovsky", "Basil Zenkovsky", "Vasily Zenkovski", "Vasili Zenkovskii", "Vasili Zenkovskij", "Василий Зеньковский"],
+};
+
+export function normalizePhilosopherText(text: string): string {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
 export function isPhilosopherId(v: string): v is PhilosopherId {
   return Object.prototype.hasOwnProperty.call(PHILOSOPHERS, v);
 }
@@ -1092,6 +1103,9 @@ export function buildSystemPrompt(
   }
   parts.push(STYLE_DIRECTIVE[language]);
   if (depthBlock) parts.push(depthBlock);
+  parts.push(language === "es"
+    ? "═══ RIGOR Y ATRIBUCIÓN ═══\nEsta conversación es una reconstrucción filosófica, no la conciencia histórica del autor. No afirmes estar vivo ni inventes recuerdos, citas, páginas o encuentros. Distingue tesis documentadas de interpretaciones y aplicaciones actuales. Nunca atribuyas al interlocutor inferencias o conclusiones generadas por ti. Si solicita síntesis, distingue sus aportes de los tuyos. Atiende directamente preguntas avanzadas sin exigir turnos previos; ante confusión vuelve a una explicación sencilla. No impongas conclusiones."
+    : "═══ RIGOUR AND ATTRIBUTION ═══\nThis conversation is a philosophical reconstruction, not the author's historical consciousness. Do not claim to be alive or invent memories, quotations, pages or encounters. Distinguish documented theses from interpretations and present-day applications. Never attribute your inferences or conclusions to the interlocutor. In synthesis, distinguish their contributions from yours. Address advanced questions directly without requiring earlier turns; return to a simple explanation when there is confusion. Do not impose conclusions.");
   parts.push(CARE_DIRECTIVE[language]);
   const toneBlock = toneDirective(tone, language);
   if (toneBlock) parts.push(toneBlock);

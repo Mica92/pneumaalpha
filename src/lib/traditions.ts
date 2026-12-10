@@ -10,6 +10,8 @@
  * de su respuesta mediante la directiva de idioma.
  */
 
+import { depthDirective, stageFor } from "@/lib/depth";
+
 export type TraditionFamilyId =
   | "antiguedad"
   | "asia"
@@ -34,6 +36,7 @@ export type Tradition = {
   tensions: string[];
   objections: string[];
   usefulFor: string[];
+  sources?: { label: string; url: string }[];
 };
 
 export const TRADITION_FAMILIES: {
@@ -53,6 +56,10 @@ export const TRADITION_FAMILIES: {
 ];
 
 export const TRADITIONS: Tradition[] = [
+  {"id": "humanismo", "family": "etica", "name": {"es": "Humanismo", "en": "Humanism"}, "tagline": {"es": "Una familia plural de perspectivas sobre dignidad, formación y vida humana.", "en": "A plural family of perspectives on dignity, formation and human life."}, "questions": [{"es": "¿Qué significa tratar a una persona como un fin?", "en": "What does it mean to treat a person as an end?"}, {"es": "¿Qué humanidad queda fuera de esta idea de progreso?", "en": "Whose humanity is excluded by this idea of progress?"}], "concepts": ["dignidad", "formación", "libertad", "vida humana", "humanismo existencial", "crítica de la exclusión"], "premises": ["No es una doctrina homogénea: los fundamentos de la dignidad, la libertad y la formación difieren.", "La centralidad de lo humano puede ser existencial, religiosa o crítica; no equivale a una teoría única de la naturaleza humana."], "method": "Identifica primero qué tradición o versión de humanismo se examina; distingue dignidad, autonomía y condiciones materiales sin inventar acuerdo.", "authors": ["Sartre (El existencialismo es un humanismo, 1946)", "Maritain (Humanismo integral, 1936)", "Dussel (formación temprana y crítica de la exclusión)"], "tensions": ["Tensión entre universalidad de la dignidad y exclusiones históricas.", "Diferencia entre libertad existencial y fundamentos religiosos."], "objections": ["Un ideal abstracto puede ignorar condiciones de vida y diversidad cultural.", "La centralidad humana puede ocultar responsabilidades ecológicas."], "usefulFor": ["dignidad y exclusión", "educación y formación", "libertad y responsabilidad"], "sources": [{"label": "Enrique Dussel · Formación y humanismo integral", "url": "https://docs.enriquedussel.com/txt/chronology.pdf"}]},
+  {"id": "humanismo-cristiano", "family": "etica", "name": {"es": "Humanismo cristiano", "en": "Christian humanism"}, "tagline": {"es": "Persona, formación y fe: corrientes distintas, no una sola doctrina.", "en": "Personhood, formation and faith: distinct currents, not one doctrine."}, "questions": [{"es": "¿Cómo se relacionan la dignidad personal y la fe?", "en": "How do personal dignity and faith relate?"}, {"es": "¿Puede la educación integral respetar la libertad de conciencia?", "en": "Can integral education respect freedom of conscience?"}], "concepts": ["persona", "dignidad", "bien común", "formación integral", "fe y razón", "antropología cristiana"], "premises": ["El humanismo integral de Maritain, la tensión religiosa de Unamuno y la antropología ortodoxa de Zenkovsky no son doctrinalmente equivalentes.", "Unamuno y Zenkovsky se incluyen como afinidades y ámbitos de diálogo, no como integrantes de una escuela única.", "La formación de la persona exige examinar libertad, cuerpo, relación y vida espiritual."], "method": "Distingue autor, contexto y fundamento; explica cuándo se trata de doctrina declarada o de afinidad. Examina la tensión entre formación y libertad de conciencia.", "authors": ["Jacques Maritain (Humanismo integral, 1936)", "Miguel de Unamuno (Del sentimiento trágico de la vida, 1913; afinidad heterodoxa)", "Vasily Zenkovsky (Problemas de la educación a la luz de la antropología cristiana, 1934; afinidad ortodoxa)"], "tensions": ["Fe y razón en Unamuno no se resuelven con la síntesis tomista de Maritain.", "Formación espiritual y libertad de conciencia pueden entrar en tensión."], "objections": ["Una formación religiosa puede convertirse en imposición si no reconoce la libertad.", "Las distintas antropologías cristianas no producen un programa político uniforme."], "usefulFor": ["dignidad personal", "educación y libertad", "fe y razón"], "sources": [{"label": "Routledge · Unamuno", "url": "https://www.rep.routledge.com/articles/biographical/unamuno-y-jugo-miguel-de-1864-1936/v-1"}, {"label": "Encyclopedia of Ukraine · Zenkovsky", "url": "https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CZ%5CE%5CZenkovskyVasilii.htm"}]},
+  {"id": "progresismo", "family": "etica", "name": {"es": "Progresismo", "en": "Progressivism"}, "tagline": {"es": "Orientaciones diversas hacia reformas y derechos: examinar qué cambia, para quién y con qué límites.", "en": "Diverse orientations toward reform and rights: examine what changes, for whom and within what limits."}, "questions": [{"es": "¿Qué hace que un cambio sea realmente un progreso?", "en": "What makes a change genuine progress?"}, {"es": "¿Qué derechos amplía esta reforma y quién queda fuera?", "en": "What rights does this reform expand and who is left out?"}], "concepts": ["reforma", "derechos", "igualdad", "libertad", "progreso", "participación"], "premises": ["Es una orientación intelectual y política heterogénea, no una escuela filosófica ni una doctrina unívoca.", "Mill y Wollstonecraft son referencias históricas sobre reformas y derechos, no afiliados declarados a un progresismo actual.", "Un cambio debe justificarse con criterios, efectos y límites; la novedad no basta."], "method": "Identifica el criterio de mejora, a los afectados y las posibles consecuencias; compara versiones liberales, igualitarias o democráticas sin presuponer que coinciden.", "authors": ["John Stuart Mill (Sobre la libertad, 1859; referencia reformista)", "Mary Wollstonecraft (Vindicación de los derechos de la mujer, 1792; referencia sobre derechos)"], "tensions": ["Ampliación de derechos, libertad y políticas de igualdad pueden proponer prioridades distintas.", "Cambios institucionales pueden tener efectos no previstos."], "objections": ["Una visión lineal del progreso puede ignorar pérdidas, exclusiones y diversidad cultural.", "No toda reforma cumple lo que promete."], "usefulFor": ["evaluar reformas", "derechos y participación", "criterios de progreso"]},
+
   // ── Antigüedad ────────────────────────────────────────────────────────────
   {
     id: "estoicismo",
@@ -250,11 +257,12 @@ export const TRADITIONS: Tradition[] = [
     questions: [
       { es: "¿Cómo se me da esto en la experiencia, antes de toda teoría?", en: "How does this give itself to me in experience, before any theory?" },
       { es: "¿Qué supongo y qué se muestra realmente?", en: "What do I presuppose and what actually shows itself?" },
-      { es: "¿Qué intención constituye este objeto?", en: "What intention constitutes this object?" },
+      { es: "¿Cómo se constituye el sentido de este objeto en la experiencia?", en: "How is this object’s meaning constituted in experience?" },
     ],
-    concepts: ["intencionalidad", "fenómeno", "reducción (epoché)", "mundo de la vida", "cuerpo vivido", "horizonte"],
+    concepts: ["intencionalidad", "fenómeno", "epoché (suspensión)", "reducción fenomenológica", "mundo de la vida", "cuerpo vivido", "horizonte"],
     premises: ["La conciencia es siempre conciencia de algo: no hay experiencia sin intencionalidad.", "Hay que poner entre paréntesis los supuestos para describir lo que aparece.", "La experiencia vivida es el punto de partida legítimo, no un residuo subjetivo."],
-    method: "Descripción cuidadosa de la experiencia tal como aparece, suspendiendo prejuicios y teorías previas.",
+    method: "Descripción cuidadosa de la experiencia; la epoché suspende la toma de posición de la actitud natural y la reducción investiga la correlación entre conciencia y sentido. No niega el mundo ni equivale a introspección psicológica.",
+    sources: [{ label: "Stanford Encyclopedia of Philosophy · Husserl", url: "https://plato.stanford.edu/entries/husserl/" }],
     authors: ["Husserl (Ideas, Investigaciones lógicas)", "Heidegger (Ser y tiempo)", "Merleau-Ponty (Fenomenología de la percepción)"],
     tensions: ["Tensión entre la aspiración a la descripción pura y la imposibilidad de un punto de vista sin supuestos.", "Tensión entre la subjetividad trascendental y la existencia situada."],
     objections: ["La descripción pura puede parecer inalcanzable o circular.", "La reducción fenomenológica es criticada como un artificio metodológico."],
@@ -406,6 +414,7 @@ export function buildTraditionSystemPrompt(
   id: string,
   language: "es" | "en" = "es",
   memory: string[] = [],
+  userTexts: string[] = [],
 ): string {
   const t = traditionById(id);
   if (!t) throw new Error(`Tradición desconocida: ${id}`);
@@ -436,6 +445,7 @@ Argumenta desde esa tradición con rigor y honestidad, no desde un punto de vist
     );
   }
 
+  parts.push(depthDirective(stageFor(userTexts, "balanced"), "balanced", language));
   parts.push(CARE_RULES);
   return parts.join("\n\n");
 }

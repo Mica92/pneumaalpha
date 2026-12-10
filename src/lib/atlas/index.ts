@@ -4,7 +4,7 @@
 
 import { GRAPH_LINKS, GRAPH_NODES } from "@/lib/knowledge-graph";
 import { CENTRAL_QUESTIONS } from "@/lib/discovery";
-import { PHILOSOPHERS, type PhilosopherId } from "@/lib/philosophers";
+import { PHILOSOPHERS, PHILOSOPHER_ALIASES, normalizePhilosopherText, type PhilosopherId } from "@/lib/philosophers";
 import { DOMAINS, QUESTIONS } from "./data";
 import {
   KIND_LABEL,
@@ -64,6 +64,7 @@ for (const l of GRAPH_LINKS) {
     source: l.source,
     target: l.target,
     kind: REL_FROM_LINK[l.kind] ?? "relatedTo",
+    ...(l.sourceUrl ? { sourceUrl: l.sourceUrl } : {}),
   });
 }
 
@@ -136,12 +137,12 @@ export function labelOf(id: string, lang: Lang): string {
 /* ── Búsqueda ────────────────────────────────────────────────────── */
 
 export function searchAtlas(query: string, lang: Lang, limit = 12): AtlasEntity[] {
-  const q = query.trim().toLowerCase();
+  const q = normalizePhilosopherText(query.trim());
   if (!q) return [];
   const scored: { e: AtlasEntity; s: number }[] = [];
   for (const e of entities) {
-    const label = `${e.label.es} ${e.label.en}`.toLowerCase();
-    const note = `${e.note.es} ${e.note.en}`.toLowerCase();
+    const label = normalizePhilosopherText(`${e.label.es} ${e.label.en} ${e.chat ? (PHILOSOPHER_ALIASES[e.chat] ?? []).join(" ") : ""}`);
+    const note = normalizePhilosopherText(`${e.note.es} ${e.note.en}`);
     let s = -1;
     if (label.startsWith(q)) s = 0;
     else if (label.includes(q)) s = 1;

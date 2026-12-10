@@ -126,3 +126,11 @@
 - [x] `/laboratorio` redirige al inicio
 - [x] Eliminar la página, el mapa SVG y el código propio
 - [x] Borrar los mapas guardados
+
+# Ampliación filosófica y diálogo progresivo
+- [x] P0 Auditar catálogo canónico, duplicados y consumidores sin alterar datos guardados
+- [x] P1 Incorporar cinco autores y cuatro categorías con perfiles y fuentes
+- [x] P2 Integrar catálogo, exploración, comparación, búsqueda y grafo existentes
+- [x] P3 Validar y ajustar profundidad contextual compartida
+- [ ] P4 Verificar rigor, filtros, conteos y accesibilidad
+- [ ] P5 Ejecutar pruebas y recorridos reales en escritorio y móvil; documentar límites

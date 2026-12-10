@@ -4,6 +4,7 @@ import {
   TRADITION_FAMILIES,
   type TraditionFamilyId,
 } from "@/lib/traditions";
+import { normalizePhilosopherText } from "@/lib/philosophers";
 import { useI18n } from "@/lib/i18n";
 
 import { Button } from "@/components/ui/button";
@@ -38,11 +39,11 @@ export function TraditionBrowser({
   const [page, setPage] = useState(0);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase(lang);
+    const q = normalizePhilosopherText(query.trim());
     return TRADITIONS.filter((t) => family === "all" || t.family === family)
       .filter((t) => {
         if (!q) return true;
-        const hay = `${t.name.es} ${t.name.en} ${t.tagline.es} ${t.tagline.en} ${t.concepts.join(" ")}`.toLocaleLowerCase(lang);
+        const hay = normalizePhilosopherText(`${t.name.es} ${t.name.en} ${t.tagline.es} ${t.tagline.en} ${t.concepts.join(" ")} ${t.authors.join(" ")}`);
         return hay.includes(q);
       })
       .sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));

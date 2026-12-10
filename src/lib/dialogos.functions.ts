@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { generateText } from "ai";
 import { z } from "zod";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
+import { depthDirective, stageFor, recentWindow } from "@/lib/depth";
 import { buildTraditionSystemPrompt, traditionById, type Tradition } from "@/lib/traditions";
 
 const TraditionSchema = z
@@ -34,8 +35,8 @@ export const dialogar = createServerFn({ method: "POST" })
     const gateway = createLovableAiGatewayProvider(apiKey);
     const model = gateway("google/gemini-3-flash-preview");
 
-    const system = buildTraditionSystemPrompt(data.tradition, data.language);
-    const messages = data.messages.map((m) => ({ role: m.role, content: m.content }));
+    const system = buildTraditionSystemPrompt(data.tradition, data.language, [], data.messages.filter((m) => m.role === "user").map((m) => m.content));
+    const messages = recentWindow(data.messages).map((m) => ({ role: m.role, content: m.content }));
 
     const { text } = await generateText({
       model,
@@ -98,7 +99,7 @@ export const contrastar = createServerFn({ method: "POST" })
 
     const { text } = await generateText({
       model,
-      system: contrastSystem(traditions, data.language),
+      system: `${contrastSystem(traditions, data.language)}\n\n${depthDirective(stageFor([data.question], "balanced"), "balanced", data.language)}`,
       prompt: data.question,
       temperature: 0.5,
     });
@@ -146,7 +147,7 @@ export const confrontar = createServerFn({ method: "POST" })
 
     const { text } = await generateText({
       model,
-      system: confrontSystem(data.tradition, data.language),
+      system: `${confrontSystem(data.tradition, data.language)}\n\n${depthDirective(stageFor([data.thesis], "balanced"), "balanced", data.language)}`,
       prompt: data.thesis,
       temperature: 0.7,
     });

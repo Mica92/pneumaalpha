@@ -1,4 +1,4 @@
-import { PHILOSOPHER_LIST } from "@/lib/philosophers";
+import { PHILOSOPHER_LIST, PHILOSOPHER_ALIASES } from "@/lib/philosophers";
 
 function fold(s: string) {
   return s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -10,10 +10,12 @@ export const REGISTERED_THINKERS: string[] = PHILOSOPHER_LIST.filter((p) => p.id
 /** True when `text` names a registered thinker by full name or surname (whole word, accent-insensitive). */
 export function mentionsRegistered(text: string, names: readonly string[] = REGISTERED_THINKERS): boolean {
   const t = ` ${fold(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
-  return names.some((n) => {
+  const accepted = names === REGISTERED_THINKERS ? [...names, ...Object.values(PHILOSOPHER_ALIASES).flat()] : names;
+  return accepted.some((n) => {
     const f = fold(n).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     if (!f) return false;
-    const last = f.split(" ").pop()!;
+    const last = f.split(" ").pop();
+    if (!last) return false;
     return t.includes(` ${f} `) || (last.length >= 3 && t.includes(` ${last} `));
   });
 }

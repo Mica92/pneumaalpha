@@ -9,6 +9,7 @@ import { PhilosopherCard } from "@/components/philosopher-card";
 import { useI18n } from "@/lib/i18n";
 import { recordPhilosopher } from "@/lib/journey";
 import { SITE_URL } from "@/lib/site";
+import { PhilosopherReadings } from "@/components/philosopher-readings";
 
 export const Route = createFileRoute("/_authenticated/filosofos/$id")({
   loader: ({ params }) => {
@@ -133,6 +134,8 @@ function PhilosopherProfilePage() {
                   </ul>
                 </section>
               )}
+
+              <div className="mt-10"><PhilosopherReadings id={id} /></div>
 
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <Link

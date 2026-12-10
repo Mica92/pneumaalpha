@@ -48,7 +48,7 @@ export const runRoundtableRound = createServerFn({ method: "POST" })
     for (const seat of data.seats as PhilosopherId[]) {
       const { text } = await generateText({
         model,
-        system: seatSystemPrompt(seat, lang),
+        system: seatSystemPrompt(seat, lang, data.topic),
         prompt: seatUserPrompt(data.topic, [...history, ...fresh], lang),
         temperature: 0.9,
       });

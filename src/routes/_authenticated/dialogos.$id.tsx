@@ -430,6 +430,11 @@ function DialogoPage() {
                 <div>
                   <dt className="label">{tr("dialogue.text35")}</dt>
                   <dd className="mt-2 text-small text-muted-foreground">{t.authors.join(" · ")}</dd>
+                  {Boolean(t.sources?.length) && <ul className="mt-3 space-y-2">
+                    {t.sources?.map((source) => <li key={source.url}>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer" className="focus-mist text-small text-bronze-bright underline underline-offset-4">{source.label} ↗</a>
+                    </li>)}
+                  </ul>}
                 </div>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div>

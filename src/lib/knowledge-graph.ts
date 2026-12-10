@@ -1,6 +1,8 @@
 // Conocimiento Universal — red de ideas, filósofos, movimientos e ideologías.
 // Dataset estático y bilingüe. Los ids son estables; `chat` enlaza con una mente viva.
 
+import { PHILOSOPHER_LIST } from "./philosophers";
+import { profileOf } from "./portraits";
 import type { LocalizedString, PhilosopherId } from "./philosophers";
 
 export type NodeKind = "philosopher" | "idea" | "movement" | "ideology" | "religion";
@@ -20,6 +22,7 @@ export type GraphLink = {
   source: string;
   target: string;
   kind: LinkKind;
+  sourceUrl?: string;
 };
 
 export const KIND_LABEL: Record<NodeKind, LocalizedString> = {
@@ -1014,8 +1017,8 @@ export const GRAPH_NODES: GraphNode[] = [
     "progressivism",
     "Progresismo",
     "ideology",
-    "Ampliación continua de derechos e igualdad.",
-    "Continuous expansion of rights and equality.",
+    "Orientación política heterogénea hacia reformas, derechos e igualdad; no una doctrina única.",
+    "A heterogeneous political orientation toward reform, rights and equality; not a single doctrine.",
   ),
   N(
     "green_politics",
@@ -2359,6 +2362,72 @@ for (const [id, label, era, es, en, related] of NEW_MINDS) {
   GRAPH_NODES.push({ id, label, kind: "philosopher", era, note: { es, en }, chat: id });
   for (const target of related) {
     GRAPH_LINKS.push({ source: id, target, kind: "develops" });
+  }
+}
+
+
+// Complete the shared graph from the canonical catalogue, preserving existing ids.
+const CATALOG_CONCEPTS: GraphNode[] = [
+  N("virtue_ethics", "Ética de la virtud", "idea", "La ética examina hábitos, carácter y vida buena.", "Ethics examines habits, character and a good life."),
+  N("compassion", "Compasión", "idea", "Atención al sufrimiento ajeno; sus fundamentos difieren entre tradiciones.", "Attention to others’ suffering; its foundations differ between traditions."),
+  N("prudence", "Prudencia", "idea", "Juicio práctico atento a circunstancias y consecuencias.", "Practical judgement attentive to circumstances and consequences."),
+  N("war_peace", "Guerra y paz", "idea", "Problemas de conflicto, estrategia y condiciones de paz.", "Problems of conflict, strategy and conditions of peace."),
+  N("humanism", "Humanismo", "movement", "Familia plural de tradiciones sobre dignidad, formación y vida humana.", "A plural family of traditions concerning dignity, formation and human life."),
+  N("christian_humanism", "Humanismo cristiano", "movement", "Corrientes y afinidades cristianas diversas sobre la persona: no equivalen el tomismo, la tensión de Unamuno y la antropología ortodoxa.", "Diverse Christian currents and affinities concerning the person: Thomism, Unamuno’s tension and Orthodox anthropology are not equivalent."),
+  N("liberation", "Filosofía de la liberación", "movement", "Tradición latinoamericana plural que examina opresión y exclusión desde quienes las padecen.", "A plural Latin American tradition examining oppression and exclusion from the perspective of those who experience them."),
+  N("metaphorology", "Metaforología", "movement", "Investigación de las metáforas que orientan el pensamiento y no se agotan en conceptos.", "Inquiry into metaphors that orient thought and are not exhausted by concepts."),
+  N("intentionality", "Intencionalidad", "idea", "La conciencia es conciencia de algo; no se reduce a intención voluntaria.", "Consciousness is consciousness of something, not merely voluntary intention."),
+  N("epoche", "Epoché", "idea", "Suspensión de la toma de posición de la actitud natural, no negación del mundo.", "Suspension of the natural attitude’s position-taking, not denial of the world."),
+  N("lifeworld", "Mundo de la vida", "idea", "Mundo de experiencia compartida previo a las idealizaciones científicas.", "The world of shared experience prior to scientific idealizations."),
+  N("absolute_metaphors", "Metáforas absolutas", "idea", "Imágenes que orientan preguntas no traducibles enteramente a conceptos.", "Images orienting questions that cannot be translated entirely into concepts."),
+  N("alterity", "Alteridad", "idea", "El otro no se agota en las categorías de una totalidad que lo excluye.", "The other is not exhausted by the categories of an excluding totality."),
+  N("faith_reason", "Fe y razón", "idea", "Relación y tensión entre exigencias racionales y experiencia de fe.", "Relation and tension between rational demands and the experience of faith."),
+  N("christian_anthropology", "Antropología cristiana", "idea", "Reflexión cristiana sobre la persona, la libertad y la formación espiritual; sus corrientes divergen.", "Christian reflection on personhood, freedom and spiritual formation; its currents diverge."),
+  N("education", "Educación", "idea", "Problema de la formación humana, sus fines y su relación con la libertad.", "The problem of human formation, its aims and its relation to freedom."),
+];
+for (const node of CATALOG_CONCEPTS) {
+  if (!GRAPH_NODES.some((existing) => existing.id === node.id)) GRAPH_NODES.push(node);
+}
+for (const philosopher of PHILOSOPHER_LIST) {
+  let node = GRAPH_NODES.find((n) => n.chat === philosopher.id || n.id === philosopher.id);
+  if (!node) {
+    node = P(philosopher.id, philosopher.name, profileOf(philosopher.id)?.years ?? "", philosopher.blurb.es, philosopher.blurb.en, philosopher.id);
+    GRAPH_NODES.push(node);
+  } else {
+    node.chat = philosopher.id;
+  }
+}
+const CATALOG_CONNECTIONS: Partial<Record<PhilosopherId, string[]>> = {"husserl": ["phenomenology", "intentionality", "epoche", "lifeworld"], "dussel": ["liberation", "alterity", "modernity"], "blumenberg": ["metaphorology", "absolute_metaphors", "modernity"], "unamuno": ["existentialism", "faith_reason"], "zenkovsky": ["christian_anthropology", "education", "orthodoxy"], "maritain": ["humanism", "christian_humanism"], "sartre": ["humanism"]};
+for (const [source, targets] of Object.entries(CATALOG_CONNECTIONS)) {
+  for (const target of targets ?? []) {
+    if (!GRAPH_NODES.some((n) => n.id === target)) continue;
+    if (GRAPH_LINKS.some((l) => l.source === source && l.target === target)) continue;
+    GRAPH_LINKS.push({ source, target, kind: "develops", ...(profileOf(source)?.sources?.[0] ? { sourceUrl: profileOf(source)?.sources?.[0]?.url } : {}) });
+  }
+}
+// Selected documented intellectual relationships; no invented influence links.
+const DOCUMENTED_LINKS: GraphLink[] = [
+  { source: "husserl", target: "stein", kind: "influence", sourceUrl: "https://plato.stanford.edu/entries/husserl/" },
+  { source: "levinas", target: "dussel", kind: "influence", sourceUrl: "https://colegiodefilosofia.filos.unam.mx/inicio/profesores/profesores-del-colegio-de-filosofia/dr-enrique-dussel/" },
+  { source: "kierkegaard", target: "unamuno", kind: "influence", sourceUrl: "https://www.rep.routledge.com/articles/biographical/unamuno-y-jugo-miguel-de-1864-1936/v-1" },
+  { source: "james", target: "unamuno", kind: "influence", sourceUrl: "https://www.rep.routledge.com/articles/biographical/unamuno-y-jugo-miguel-de-1864-1936/v-1" },
+];
+for (const link of DOCUMENTED_LINKS) {
+  if (!GRAPH_LINKS.some((l) => l.source === link.source && l.target === link.target && l.kind === link.kind)) GRAPH_LINKS.push(link);
+}
+
+// Bibliographic items stay in the existing idea-node schema, sourced from profiles.
+for (const philosopher of PHILOSOPHER_LIST) {
+  const profile = profileOf(philosopher.id);
+  for (const [index, work] of (profile?.works ?? []).entries()) {
+    const id = `work_${philosopher.id}_${index}`;
+    if (!GRAPH_NODES.some((node) => node.id === id)) {
+      GRAPH_NODES.push(N(id, work.es, "idea", `${philosopher.name}: ${work.es}. Obra de referencia.`, `${philosopher.name}: ${work.en}. Reference work.`));
+    }
+    if (!GRAPH_LINKS.some((link) => link.source === philosopher.id && link.target === id)) {
+      const sourceUrl = profile?.sources?.[0]?.url;
+      GRAPH_LINKS.push({ source: philosopher.id, target: id, kind: "develops", ...(sourceUrl ? { sourceUrl } : {}) });
+    }
   }
 }
 

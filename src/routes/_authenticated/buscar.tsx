@@ -1,9 +1,9 @@
 import { SITE_URL } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PHILOSOPHER_LIST, PHILOSOPHERS } from "@/lib/philosophers";
+import { PHILOSOPHER_LIST, PHILOSOPHERS, PHILOSOPHER_ALIASES } from "@/lib/philosophers";
 import { profileOf } from "@/lib/portraits";
-import { CATEGORIES, IDEAS, ROUTES, REAL_PROBLEMS, centralQuestion } from "@/lib/discovery";
+import { CATEGORIES, IDEAS, ROUTES, REAL_PROBLEMS, centralQuestion, facetOf, MOVEMENT_LABELS } from "@/lib/discovery";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { useI18n } from "@/lib/i18n";
@@ -72,6 +72,8 @@ function SearchPage() {
       if (
         match(
           p.name,
+          ...(PHILOSOPHER_ALIASES[p.id] ?? []),
+          ...facetOf(p.id).movements.flatMap((m) => [MOVEMENT_LABELS[m].es, MOVEMENT_LABELS[m].en]),
           themesAll,
           centralQuestion(p.id, "es"),
           centralQuestion(p.id, "en"),

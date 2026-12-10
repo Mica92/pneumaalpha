@@ -1,6 +1,7 @@
 import { useI18n } from "@/lib/i18n";
 import { PHILOSOPHERS, type PhilosopherId } from "@/lib/philosophers";
 import { portraitOf, portraitFocus, profileOf } from "@/lib/portraits";
+import { PhilosopherReadings } from "@/components/philosopher-readings";
 
 type Props = {
   philosopher: PhilosopherId;
@@ -91,6 +92,7 @@ export function PhilosopherProfilePanel({ philosopher, open, onClose }: Props) {
               </ul>
             </section>
           )}
+          <PhilosopherReadings id={philosopher} />
         </div>
       </aside>
     </div>

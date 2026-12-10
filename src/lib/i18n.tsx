@@ -20,6 +20,9 @@ function detectInitial(): Language {
 type Dict = Record<string, { es: string; en: string }>;
 
 export const T: Dict = {
+  "profile.readings": { es: "Obras y fuentes", en: "Works and sources" },
+  "profile.connections": { es: "Relaciones intelectuales", en: "Intellectual connections" },
+  "profile.thesis": { es: "Una tesis central", en: "A central thesis" },
   "dialogue.title": { es: "Diálogos filosóficos", en: "Philosophical dialogues" },
   "dialogue.yourQuestion": { es: "Tu pregunta", en: "Your question" },
   "dialogue.thesis": { es: "Tu tesis, creencia o argumento", en: "Your thesis, belief or argument" },

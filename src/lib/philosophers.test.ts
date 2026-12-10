@@ -18,7 +18,7 @@ describe("philosophers registry and count concordance", () => {
 
   test("keeps the philosopher count in HowItWorks synchronized with the registry", () => {
     const count = Object.keys(PHILOSOPHERS).length;
-    assert.equal(count, 76);
+    assert.equal(count, 81);
     assert.match(HOW_IT_WORKS_COPY.es.items[0].text, new RegExp(`${count} filósofos`));
     assert.match(HOW_IT_WORKS_COPY.en.items[0].text, new RegExp(`${count} philosophers`));
   });

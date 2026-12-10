@@ -36,6 +36,8 @@ export function storeDepth(d: DepthId) {
 
 const MORE = /\b(m[aá]s detalle|profundiza|desarrolla|explica(me)? (m[aá]s|mejor|a fondo)|ampl[ií]a|en detalle|a fondo|go deeper|more detail|elaborate|expand|in depth|explain more)\b/i;
 const LESS = /\b(m[aá]s (corto|breve)|resume|resumen corto|en pocas palabras|brevemente|shorter|briefly|in short|tl;?dr|keep it short)\b/i;
+const CONFUSED = /(?:no entiendo|no comprend|m[aá]s sencill|sin (?:jerga|tecnicismos)|qu[eé] significa|I don[’']t understand|simpler|no jargon)/i;
+const TECHNICAL = /(?:intencionalidad|intentionality|epoch[eé]|constituci[oó]n trascendental|transcendental constitution|reducci[oó]n fenomenol[oó]gica|phenomenological reduction|metaforolog[ií]a|metaphorology|exterioridad|exteriority|transmodernidad|transmodernity|premisas|premises|objeciones|objections|noema|noesis)/gi;
 const SYNTH = /\b(s[ií]ntesis|sintetiza|resume (lo|la conversaci[oó]n|todo)|recapitula|qu[eé] hemos (visto|concluido)|summari[sz]e (this|our|the conversation)|wrap (it )?up|recap)\b/i;
 
 function words(s: string) {
@@ -46,9 +48,11 @@ function words(s: string) {
 export function stageFor(userTexts: string[], depth: DepthId): DepthStage {
   const last = userTexts[userTexts.length - 1] ?? "";
   if (SYNTH.test(last)) return "synthesis";
-  if (LESS.test(last)) return "opening";
+  if (LESS.test(last) || CONFUSED.test(last)) return "opening";
   if (MORE.test(last)) return depth === "brief" ? "exploration" : "deepening";
   if (depth === "brief") return "opening";
+  const technical = (last.match(TECHNICAL)?.length ?? 0) >= 2;
+  if (technical) return "deepening";
   const turns = userTexts.length;
   const lastWords = words(last);
   const recent = userTexts.slice(-3);
@@ -63,7 +67,7 @@ export function stageFor(userTexts: string[], depth: DepthId): DepthStage {
 const RANGES: Record<DepthStage, string> = {
   opening: "40–90",
   exploration: "90–160",
-  deepening: "160–300",
+  deepening: "120–220",
   synthesis: "120–250",
 };
 
@@ -76,7 +80,7 @@ export function depthDirective(stage: DepthStage, depth: DepthId, lang: Lang): s
       deepening: "DEEPENING: you may raise objections, explain tensions between ideas, analyse consequences, compare interpretations or give historical context. Short paragraphs; still no bullet walls.",
       synthesis: "SYNTHESIS: briefly distinguish the original question, the person's thesis, the arguments examined, important objections, their own conclusion or revision, and open questions. Attribute each idea to who said it. Short labelled lines are allowed here.",
     };
-    return `═══ DEPTH (overrides earlier length rules) ═══\n— Reference length: about ${r} words. A flexible guide, not a target: if a short answer is enough, stay short${depth === "deep" ? " even in deep mode" : ""}.\n— ${what[stage]}\n— Ask a closing question only when it adds value; never generic, never repeat earlier ones.`;
+    return `═══ DEPTH (overrides earlier length rules) ═══\n— Reference length: about ${r} words. A flexible guide, not a target: if a short answer is enough, stay short${depth === "deep" ? " even in deep mode" : ""}.\n— ${what[stage]}\n— If the person explicitly requests an extensive explanation, develop it as needed; the reference range is not a hard limit. Never infer permanent ability from a turn.\n— Ask a closing question only when it adds value; never generic, never repeat earlier ones.`;
   }
   const what: Record<DepthStage, string> = {
     opening: "APERTURA: comprende la pregunta, responde lo necesario e identifica una distinción relevante. No comiences con un ensayo.",
@@ -84,7 +88,7 @@ export function depthDirective(stage: DepthStage, depth: DepthId, lang: Lang): s
     deepening: "PROFUNDIZACIÓN: puedes introducir objeciones, explicar tensiones entre ideas, analizar consecuencias, comparar interpretaciones o aportar contexto histórico. Párrafos cortos, sin muros de viñetas.",
     synthesis: "SÍNTESIS: distingue brevemente la pregunta original, la tesis de la persona, los argumentos examinados, las objeciones importantes, su conclusión o revisión propia y las cuestiones pendientes. Atribuye cada idea a quien la dijo. Aquí se permiten líneas cortas con etiqueta.",
   };
-  return `═══ PROFUNDIDAD (anula reglas de extensión anteriores) ═══\n— Extensión de referencia: unas ${r} palabras. Es una guía flexible, no una meta: si basta una respuesta corta, sé breve${depth === "deep" ? " aunque el modo sea profundo" : ""}.\n— ${what[stage]}\n— Cierra con una pregunta solo cuando aporte valor; nunca genérica, nunca repetida.`;
+  return `═══ PROFUNDIDAD (anula reglas de extensión anteriores) ═══\n— Extensión de referencia: unas ${r} palabras. Es una guía flexible, no una meta: si basta una respuesta corta, sé breve${depth === "deep" ? " aunque el modo sea profundo" : ""}.\n— ${what[stage]}\n— Si la persona solicita una explicación extensa, desarrolla lo necesario; el rango de referencia no es un límite rígido. No infieras una capacidad permanente a partir de un turno.\n— Cierra con una pregunta solo cuando aporte valor; nunca genérica, nunca repetida.`;
 }
 
 /** Keeps token cost bounded: only the most recent turns go to the model. */

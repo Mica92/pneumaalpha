@@ -24,6 +24,7 @@ export const DOMAINS: DomainSeed[] = [
       "nietzsche",
       "pascal",
       "sartre",
+      "unamuno",
       "existentialism",
       "being",
       "dasein",
@@ -47,6 +48,7 @@ export const DOMAINS: DomainSeed[] = [
       "bentham",
       "mill",
       "levinas",
+      "dussel",
       "aquinas",
       "confucius",
       "aristotle",
@@ -70,6 +72,7 @@ export const DOMAINS: DomainSeed[] = [
     },
     members: [
       "marx",
+      "dussel",
       "hobbes",
       "suntzu",
       "rawls",
@@ -101,6 +104,7 @@ export const DOMAINS: DomainSeed[] = [
       "locke",
       "wittgenstein",
       "husserl",
+      "blumenberg",
       "empiricism",
       "rationalism",
       "phenomenology",
@@ -398,3 +402,8 @@ export const QUESTIONS: QuestionSeed[] = [
     related: ["heidegger", "junger", "spengler", "foucault", "technology", "total_mobilization"],
   },
 ];
+
+for (const domain of DOMAINS) {
+  const additional: Record<string, string[]> = { d_religion: ["zenkovsky", "unamuno", "christian_humanism"], d_ethics: ["dussel", "zenkovsky"], d_aesthetics: ["blumenberg", "metaphorology"], d_mind: ["husserl", "intentionality"] };
+  for (const id of additional[domain.id] ?? []) if (!domain.members.includes(id)) domain.members.push(id);
+}

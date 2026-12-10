@@ -2,6 +2,7 @@
 // entradas accesibles para alguien que no sabe nada de filosofía.
 // Fuente de verdad: src/lib/philosophers.ts y src/lib/portraits.ts.
 
+import { WAVE6_PHILOSOPHERS } from "@/lib/philosophers-wave6";
 import type { LocalizedString, PhilosopherId } from "@/lib/philosophers";
 
 export type Lang = "es" | "en";
@@ -9,6 +10,12 @@ export type Lang = "es" | "en";
 /* ── Pregunta central de cada mente ─────────────────────────────── */
 
 export const CENTRAL_QUESTIONS: Record<PhilosopherId, LocalizedString> = {
+  dussel: WAVE6_PHILOSOPHERS.dussel.opening,
+  husserl: WAVE6_PHILOSOPHERS.husserl.opening,
+  blumenberg: WAVE6_PHILOSOPHERS.blumenberg.opening,
+  unamuno: WAVE6_PHILOSOPHERS.unamuno.opening,
+  zenkovsky: WAVE6_PHILOSOPHERS.zenkovsky.opening,
+
   plato: { es: "¿Qué parte de lo que ves es apariencia?", en: "What part of what you see is appearance?" },
   confucius: { es: "¿Qué relación de tu vida necesita más cuidado?", en: "Which relationship in your life needs more care?" },
   buddha: { es: "¿A qué te aferras cuando sufres?", en: "What do you cling to when you suffer?" },
@@ -317,7 +324,7 @@ export const CATEGORIES: Category[] = [
       es: "Identidad · sentido · existencia · libertad",
       en: "Identity · meaning · existence · freedom",
     },
-    philosophers: ["heidegger", "kierkegaard", "nietzsche", "buddha", "socrates"],
+    philosophers: ["heidegger", "kierkegaard", "nietzsche", "buddha", "socrates", "unamuno", "blumenberg"],
     seed: {
       es: "Quiero entender quién soy y qué estoy haciendo con mi vida.",
       en: "I want to understand who I am and what I'm doing with my life.",
@@ -342,7 +349,7 @@ export const CATEGORIES: Category[] = [
       es: "Política · poder · sociedad · justicia",
       en: "Politics · power · society · justice",
     },
-    philosophers: ["marx", "suntzu", "plato", "hegel", "bentham"],
+    philosophers: ["marx", "suntzu", "plato", "hegel", "bentham", "dussel"],
     seed: {
       es: "Quiero entender el poder, la sociedad y qué sería justo.",
       en: "I want to understand power, society and what would be just.",
@@ -370,7 +377,7 @@ export const CATEGORIES: Category[] = [
       es: "Dios · verdad · conocimiento · conciencia",
       en: "God · truth · knowledge · consciousness",
     },
-    philosophers: ["plato", "aristotle", "kant", "rationalism", "aquinas"],
+    philosophers: ["plato", "aristotle", "kant", "rationalism", "aquinas", "husserl", "blumenberg"],
     seed: {
       es: "Quiero entender qué es real y hasta dónde podemos conocer.",
       en: "I want to understand what is real and how far we can know.",
@@ -384,7 +391,7 @@ export const CATEGORIES: Category[] = [
       es: "Autores · conceptos · escuelas · historia",
       en: "Authors · concepts · schools · history",
     },
-    philosophers: ["socrates", "plato", "aristotle", "confucius", "kant"],
+    philosophers: ["socrates", "plato", "aristotle", "confucius", "kant", "zenkovsky"],
     seed: {
       es: "Explícame tus ideas centrales como si nunca hubiera leído filosofía.",
       en: "Explain your central ideas as if I had never read philosophy.",
@@ -448,6 +455,11 @@ export type MovementId =
   | "stoicism"
   | "rationalism"
   | "phenomenology"
+  | "humanism"
+  | "christian_humanism"
+  | "progressivism"
+  | "liberation"
+  | "metaphorology"
   | "marxism"
   | "mysticism"
   | "pragmatism"
@@ -480,6 +492,11 @@ export const MOVEMENT_LABELS: Record<MovementId, LocalizedString> = {
   stoicism: { es: "Estoicismo", en: "Stoicism" },
   rationalism: { es: "Racionalismo", en: "Rationalism" },
   phenomenology: { es: "Fenomenología", en: "Phenomenology" },
+  humanism: { es: "Humanismo", en: "Humanism" },
+  christian_humanism: { es: "Humanismo cristiano", en: "Christian humanism" },
+  progressivism: { es: "Progresismo", en: "Progressivism" },
+  liberation: { es: "Filosofía de la liberación", en: "Philosophy of liberation" },
+  metaphorology: { es: "Metaforología", en: "Metaphorology" },
   marxism: { es: "Marxismo", en: "Marxism" },
   mysticism: { es: "Mística", en: "Mysticism" },
   pragmatism: { es: "Pragmatismo", en: "Pragmatism" },
@@ -530,6 +547,7 @@ export const POLITICS_ORDER: PoliticsId[] = ["left", "center", "right"];
  * Sólo se etiqueta a quienes tienen una dimensión política reconocible.
  */
 export const POLITICS: Partial<Record<PhilosopherId, PoliticsId>> = {
+  dussel: "left",
   marx: "left",
   bakunin: "left",
   stirner: "left",
@@ -626,6 +644,7 @@ export const REGION_ORDER: RegionId[] = [
 
 /** Lectura orientativa del origen cultural de cada perspectiva. */
 export const REGIONS: Partial<Record<PhilosopherId, RegionId>> = {
+  dussel: "hispanic", husserl: "germanic", blumenberg: "germanic", unamuno: "hispanic", zenkovsky: "eastern",
   plato: "greece",
   aristotle: "greece",
   socrates: "greece",
@@ -746,6 +765,7 @@ export const TRADITION_ORDER: TraditionId[] = [
 
 /** Lectura orientativa de la tradición religiosa de cada perspectiva. */
 export const TRADITIONS: Partial<Record<PhilosopherId, TraditionId>> = {
+  zenkovsky: "orthodox",
   aquinas: "catholic",
   maritain: "catholic",
   marcel: "catholic",
@@ -805,6 +825,12 @@ export type Facet = {
 };
 
 export const FACETS: Record<PhilosopherId, Facet> = {
+  dussel: {"families": ["politics", "ethics", "society"], "movements": ["liberation", "humanism"], "level": "mid", "year": 1934},
+  husserl: {"families": ["knowledge", "existence"], "movements": ["phenomenology"], "level": "deep", "year": 1859},
+  blumenberg: {"families": ["knowledge", "society"], "movements": ["metaphorology", "hermeneutics"], "level": "deep", "year": 1920},
+  unamuno: {"families": ["existence", "religion"], "movements": ["existentialism", "humanism", "christian_humanism"], "level": "mid", "year": 1864},
+  zenkovsky: {"families": ["religion", "ethics", "knowledge"], "movements": ["christian_humanism"], "level": "mid", "year": 1881},
+
   plato: { families: ["knowledge", "ethics"], movements: ["idealism"], level: "intro", year: -427 },
   confucius: { families: ["ethics", "society"], movements: ["eastern"], level: "intro", year: -551 },
   buddha: { families: ["existence", "religion"], movements: ["eastern"], level: "intro", year: -480 },
@@ -976,7 +1002,7 @@ export const FACETS: Record<PhilosopherId, Facet> = {
   },
   sartre: {
     families: ["existence", "politics"],
-    movements: ["existentialism"],
+    movements: ["existentialism", "humanism"],
     level: "intro",
     year: 1905,
   },
@@ -1007,7 +1033,7 @@ export const FACETS: Record<PhilosopherId, Facet> = {
   },
   wollstonecraft: {
     families: ["politics", "society"],
-    movements: ["feminism", "liberalism"],
+    movements: ["feminism", "liberalism", "progressivism"],
     level: "intro",
     year: 1759,
   },
@@ -1019,7 +1045,7 @@ export const FACETS: Record<PhilosopherId, Facet> = {
   },
   mill: {
     families: ["politics", "ethics"],
-    movements: ["liberalism", "utilitarianism"],
+    movements: ["liberalism", "utilitarianism", "progressivism"],
     level: "intro",
     year: 1806,
   },
@@ -1078,7 +1104,7 @@ export const FACETS: Record<PhilosopherId, Facet> = {
   },
   marcel: {
     families: ["existence", "religion"],
-    movements: ["existentialism", "phenomenology"],
+    movements: ["existentialism", "phenomenology", "christian_humanism"],
     level: "mid",
     year: 1889,
   },
@@ -1102,7 +1128,7 @@ export const FACETS: Record<PhilosopherId, Facet> = {
   },
   maritain: {
     families: ["religion", "politics"],
-    movements: ["scholastic", "mysticism"],
+    movements: ["scholastic", "humanism", "christian_humanism"],
     level: "mid",
     year: 1882,
   },
@@ -1170,7 +1196,7 @@ export const IDEAS: Idea[] = [
       es: "Nadie eligió nacer, ni su época, ni su cuerpo, ni su familia. La filosofía de la existencia parte de ese hecho: estamos arrojados a una vida que igual tenemos que hacer nuestra. Pensar la existencia es preguntarse qué haces con lo que no elegiste.",
       en: "Nobody chose to be born, nor their era, body or family. Philosophy of existence starts there: we are thrown into a life we still have to make our own. To think existence is to ask what you do with what you did not choose.",
     },
-    philosophers: ["heidegger", "kierkegaard", "pascal", "nietzsche"],
+    philosophers: ["heidegger", "kierkegaard", "pascal", "nietzsche", "unamuno"],
     questions: [
       {
         es: "¿Qué parte de mi vida siento que no elegí?",
@@ -1212,7 +1238,7 @@ export const IDEAS: Idea[] = [
       es: "Sentimos que decidimos, pero casi todo nos precede: la lengua, la clase, la época, los hábitos. La pregunta filosófica no es solo si somos libres, sino qué tipo de libertad merece ese nombre.",
       en: "We feel we decide, yet almost everything precedes us: language, class, era, habit. The philosophical question isn't only whether we are free, but which kind of freedom deserves the name.",
     },
-    philosophers: ["kant", "rationalism", "hegel", "kierkegaard"],
+    philosophers: ["kant", "rationalism", "hegel", "kierkegaard", "husserl"],
     questions: [
       { es: "¿Cuándo fue la última vez que elegí de verdad?", en: "When did I last truly choose?" },
       {
@@ -1230,7 +1256,7 @@ export const IDEAS: Idea[] = [
       es: "El poder no es solo el que manda: es lo que hace que ciertas cosas parezcan naturales, inevitables o justas. Pensar el poder es mirar quién gana con que las cosas sean como son.",
       en: "Power isn't only who commands: it is what makes certain things look natural, inevitable or fair. To think power is to see who benefits from things being as they are.",
     },
-    philosophers: ["marx", "nietzsche", "hegel", "spengler"],
+    philosophers: ["marx", "nietzsche", "hegel", "spengler", "dussel"],
     questions: [
       {
         es: "¿Quién se beneficia de que yo piense así?",
@@ -1314,7 +1340,7 @@ export const IDEAS: Idea[] = [
       es: "Toda ética empieza cuando aparece alguien que no soy yo y que no puedo controlar ni explicar del todo. La relación con el otro no es un añadido a la vida: para algunos pensadores, es su origen.",
       en: "All ethics begins when someone appears who is not me and whom I cannot fully control or explain. Relation to the other is not an addition to life: for some thinkers, it is its origin.",
     },
-    philosophers: ["levinas", "yannaras", "hegel", "schopenhauer"],
+    philosophers: ["levinas", "yannaras", "hegel", "schopenhauer", "zenkovsky"],
     questions: [
       {
         es: "¿Escucho o espero mi turno para hablar?",
@@ -1658,3 +1684,6 @@ export const CHAT_ACTIONS: LocalizedString[] = [
   { es: "Explícamelo de manera sencilla.", en: "Explain it simply." },
   { es: "¿Y esto qué tiene que ver con mi vida?", en: "What does this have to do with my life?" },
 ];
+
+/** Interpretive scope of broad filters; never a claim of doctrinal equivalence. */
+export const MOVEMENT_DESCRIPTIONS: Partial<Record<MovementId, LocalizedString>> = {"phenomenology": {"es": "Tradición y método que describen la experiencia y sus estructuras. Las propuestas de Husserl y sus lectores divergen.", "en": "A tradition and method describing experience and its structures. Husserl and his readers develop divergent positions."}, "humanism": {"es": "Familia plural de enfoques sobre dignidad, formación y vida humana; no una doctrina única. Incluye lecturas existenciales y críticas de la exclusión.", "en": "A plural family of approaches to dignity, formation and human life, not one doctrine. It includes existential readings and critiques of exclusion."}, "christian_humanism": {"es": "Corrientes diversas sobre persona y formación cristiana. Maritain, Unamuno y Zenkovsky no comparten una doctrina: aquí se agrupan también afinidades, incluida la antropología ortodoxa.", "en": "Diverse currents on personhood and Christian formation. Maritain, Unamuno and Zenkovsky do not share one doctrine: this grouping also includes affinities, including Orthodox anthropology."}, "progressivism": {"es": "Orientación política heterogénea, no escuela única. Mill y Wollstonecraft se vinculan por su defensa de reformas y derechos; la etiqueta es una lectura retrospectiva, no una afiliación declarada.", "en": "A heterogeneous political orientation, not one school. Mill and Wollstonecraft connect through their defence of reforms and rights; the label is retrospective, not a declared affiliation."}};

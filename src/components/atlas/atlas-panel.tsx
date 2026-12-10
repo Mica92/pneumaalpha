@@ -18,6 +18,7 @@ import { AskLink } from "@/components/ask-link";
 
 const COPY = {
   close: { es: "Cerrar", en: "Close" },
+  source: { es: "Fuente", en: "Source" },
   talk: { es: "Conversar", en: "Talk" },
   talkAbout: { es: "Hablar con", en: "Talk with" },
   explore: { es: "Explorar ideas", en: "Explore ideas" },
@@ -62,6 +63,7 @@ export function AtlasPanel({ entity, relation, onSelect, onClose, onAdd, reason,
         <p className="mt-4 text-small leading-relaxed text-muted-foreground">
           {relationNote(rel.kind, lang)}
         </p>
+        {rel.sourceUrl && <a href={rel.sourceUrl} target="_blank" rel="noopener noreferrer" className="focus-mist mt-4 block text-small text-bronze-bright underline">{COPY.source[lang]} ↗</a>}
         <div className="mt-6 flex flex-wrap gap-2">
           <button type="button" className="btn-ghost-gold" onClick={() => onSelect(a.id)}>
             {a.label[lang]}
