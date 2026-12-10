@@ -12,6 +12,7 @@ const LINKS = [
   { to: "/docente/examenes/nuevo", es: "Exámenes", en: "Exams" },
   { to: "/docente/mapas/nuevo", es: "Mapas", en: "Maps" },
   { to: "/docente/clases/nueva", es: "Clases", en: "Classes" },
+  { to: "/docente/rubricas/nueva", es: "Rúbricas", en: "Rubrics" },
   { to: "/docente/analizador", es: "Argumentos", en: "Arguments" },
   { to: "/docente/biblioteca", es: "Biblioteca", en: "Library" },
   { to: "/docente/banco", es: "Banco", en: "Bank" },

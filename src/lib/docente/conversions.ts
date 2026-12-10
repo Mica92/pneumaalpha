@@ -63,13 +63,14 @@ export function resolveConversion(id: string | null | undefined, sourceKind: Mat
   return c && c.from.includes(sourceKind) && c.to === targetKind ? c : null;
 }
 
-export const CREATE_ROUTE: Record<MaterialKind, "/docente/guias/nueva" | "/docente/examenes/nuevo" | "/docente/mapas/nuevo" | "/docente/clases/nueva" | "/docente/investigar" | "/docente/programas/nuevo"> = {
+export const CREATE_ROUTE: Record<MaterialKind, "/docente/guias/nueva" | "/docente/examenes/nuevo" | "/docente/mapas/nuevo" | "/docente/clases/nueva" | "/docente/investigar" | "/docente/programas/nuevo" | "/docente/rubricas/nueva"> = {
   research: "/docente/investigar",
   curriculum: "/docente/programas/nuevo",
   guide: "/docente/guias/nueva",
   exam: "/docente/examenes/nuevo",
   map: "/docente/mapas/nuevo",
   class: "/docente/clases/nueva",
+  rubric: "/docente/rubricas/nueva",
 };
 
 /** The derivative is outdated when the source was edited after the derivative last synced with it. */

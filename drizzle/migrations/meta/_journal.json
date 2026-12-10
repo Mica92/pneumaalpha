@@ -78,6 +78,13 @@
       "when": 1796941859423,
       "tag": "0010_argument_labs",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796945342413,
+      "tag": "0011_docente_rubric_kind",
+      "breakpoints": true
     }
   ]
 }

@@ -4,8 +4,8 @@
  */
 
 export type Lang = "es" | "en";
-export type MaterialKind = "guide" | "exam" | "map" | "class" | "research" | "curriculum";
-export const MATERIAL_KINDS: readonly MaterialKind[] = ["research", "curriculum", "guide", "exam", "map", "class"] as const;
+export type MaterialKind = "guide" | "exam" | "map" | "class" | "research" | "curriculum" | "rubric";
+export const MATERIAL_KINDS: readonly MaterialKind[] = ["research", "curriculum", "guide", "exam", "map", "class", "rubric"] as const;
 
 /** "provided" = a document the teacher supplied (Source Desk); only the teacher can mark "verified". */
 export type SourceStatus = "pending" | "verified" | "provided";

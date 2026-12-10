@@ -321,6 +321,7 @@ export const KIND_LABELS: Record<MaterialKind, L> = {
   exam: { es: "Examen", en: "Exam" },
   map: { es: "Mapa", en: "Map" },
   class: { es: "Clase", en: "Class" },
+  rubric: { es: "Rúbrica y actividad", en: "Rubric & activity" },
 };
 
 export const SECTION_ACTIONS = [

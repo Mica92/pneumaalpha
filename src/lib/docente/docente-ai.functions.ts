@@ -12,6 +12,20 @@ import { resolveConversion } from "./conversions";
 import { DIMENSIONS, isEmptyAnalysis, normalizeAnalysis, type ArgumentAnalysis } from "./analysis";
 import { QUESTION_TYPES, asMap, findFreeSpot, mergeMap, type ExamQuestion, type MapEdge, type MapNode, type MaterialKind, type NodeDetail } from "./model";
 import { MAP_H, MAP_W } from "./map-svg";
+import {
+  CT_DIMENSIONS,
+  CT_DIMENSION_LABELS,
+  DECISION_PROMPT,
+  FORMS,
+  FORM_IDS,
+  OPERATIONS,
+  OPERATION_LABELS,
+  contentFromForm,
+  defaultRow,
+  newContent,
+  type CtContent,
+  type CtDimension,
+} from "./critical";
 import { loadSourceContext } from "./source-context";
 import { attachProvidedRefs } from "./research";
 import {
@@ -798,4 +812,87 @@ ${digest}
       .single();
     if (e2) throw e2;
     return { id: saved.id as string, created_at: saved.created_at as string, report, decisions: {} };
+  });
+
+/* ───────── Critical-thinking rubrics & aligned activities ───────── */
+
+const CtOut = z.object({
+  title: z.string().catch(""),
+  objective: z.string().catch(""),
+  prompt: z.string().catch(""),
+  caseText: z.string().catch(""),
+  product: z.string().catch(""),
+  evidence: z.string().catch(""),
+  expected: z.string().catch(""),
+  criteria: z.array(z.object({ dimension: z.string(), criterion: z.string().catch("") })).catch([]),
+});
+
+/** Creates a rubric + activity from the template, a catalog form (A–D) or an AI proposal the teacher then edits. */
+export const createCriticalInstrument = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    Base.extend({
+      mode: z.enum(["template", "form", "ai"]),
+      form: z.enum(FORM_IDS).nullable().default(null),
+      operation: z.enum(OPERATIONS).default("argue"),
+      product: z.string().trim().max(200).default(""),
+      dimensions: z.array(z.enum(CT_DIMENSIONS)).min(1).max(6),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const lang = data.language;
+    if (data.mode === "ai") await guard(context, "rubric");
+    else await assertTeacher(context.supabase, context.userId, context.claims as Record<string, unknown>);
+    let content: CtContent;
+    let title: string;
+    if (data.mode === "form" && data.form) {
+      content = contentFromForm(data.form, lang);
+      content.rubric = data.dimensions.map((d) => defaultRow(d, lang));
+      title = FORMS[data.form].title[lang];
+    } else {
+      content = newContent(lang, data.dimensions);
+      title = `${lang === "es" ? "Actividad de decisión argumentada" : "Argued-decision activity"} — ${data.concept}`;
+    }
+    content.activity.objective = data.objective;
+    content.activity.operation = data.operation;
+    content.activity.minutes = data.durationMin > 0 ? Math.min(data.durationMin, 600) : 15;
+    if (data.product) content.activity.product = data.product;
+    if (data.mode === "ai") {
+      const dims = data.dimensions.map((d) => `${d} (${CT_DIMENSION_LABELS[d].name.es})`).join(", ");
+      const system = `Diseñas actividades de pensamiento crítico alineadas para un docente. Alineación obligatoria: OBJETIVO → CONSIGNA → PRODUCTO → CRITERIO → EVIDENCIA.
+${qualityRules(lang)}
+- Genera un caso o expediente breve y realista de la disciplina, con datos concretos y al menos una limitación de la evidencia (p. ej. sesgo de selección); no impongas una única conclusión.
+- La consigna debe ofrecer una oportunidad real de observar CADA dimensión pedida: ${dims}. Si una no es observable, no la incluyas en "criteria".
+- "evidence": dónde se observará cada dimensión en la respuesta (solo docente).
+- "expected": operación intelectual esperada, con varias conclusiones defendibles (solo docente).
+- "criteria": para cada dimensión observable, un criterio adaptado a la disciplina. No escribas descriptores de nivel.
+- No premies extensión ni estilo; no exijas cambiar de opinión; no penalices orientación política o moral.
+Idioma: ${lang === "es" ? "español" : "English"}.
+Devuelve JSON: {"title","objective","prompt","caseText","product","evidence","expected","criteria":[{"dimension","criterion"}]}`;
+      const prompt = `${contextBlock(data)}
+Operación intelectual: ${OPERATION_LABELS[data.operation].es}
+Producto observable: ${data.product || content.activity.product}
+Consigna base que puedes adaptar mostrando el cambio: ${DECISION_PROMPT[lang]}`;
+      const raw = CtOut.parse(await generateJson({ system, prompt, maxOutputTokens: 6000 }));
+      const allowed = new Set<string>(data.dimensions);
+      const rows = raw.criteria
+        .filter((c) => allowed.has(c.dimension))
+        .map((c) => ({ ...defaultRow(c.dimension as CtDimension, lang), criterion: c.criterion || defaultRow(c.dimension as CtDimension, lang).criterion }));
+      if (!raw.prompt.trim()) throw new Error("BAD_AI_OUTPUT");
+      content = {
+        ...content,
+        rubric: rows.length ? rows : content.rubric,
+        activity: {
+          ...content.activity,
+          objective: raw.objective || data.objective,
+          prompt: raw.prompt,
+          caseText: raw.caseText,
+          product: raw.product || content.activity.product,
+          evidence: raw.evidence,
+          expected: raw.expected,
+        },
+      };
+      title = raw.title || title;
+    }
+    return insertMaterial(context.supabase, context.userId, "rubric", data, title, content, { mode: data.mode, form: data.form, dimensions: data.dimensions });
   });

@@ -68,6 +68,7 @@ import { Route as AuthenticatedDocenteGuiasNuevaRouteImport } from './routes/_au
 import { Route as AuthenticatedDocenteMapasNuevoRouteImport } from './routes/_authenticated/docente.mapas.nuevo'
 import { Route as AuthenticatedDocenteMaterialIdRouteImport } from './routes/_authenticated/docente.material.$id'
 import { Route as AuthenticatedDocenteProgramasNuevoRouteImport } from './routes/_authenticated/docente.programas.nuevo'
+import { Route as AuthenticatedDocenteRubricasNuevaRouteImport } from './routes/_authenticated/docente.rubricas.nueva'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -393,6 +394,12 @@ const AuthenticatedDocenteProgramasNuevoRoute =
     path: '/programas/nuevo',
     getParentRoute: () => AuthenticatedDocenteRoute,
   } as any)
+const AuthenticatedDocenteRubricasNuevaRoute =
+  AuthenticatedDocenteRubricasNuevaRouteImport.update({
+    id: '/rubricas/nueva',
+    path: '/rubricas/nueva',
+    getParentRoute: () => AuthenticatedDocenteRoute,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -468,6 +475,7 @@ export interface FileRoutesByFullPath {
   '/docente/mapas/nuevo': typeof AuthenticatedDocenteMapasNuevoRoute
   '/docente/material/$id': typeof AuthenticatedDocenteMaterialIdRoute
   '/docente/programas/nuevo': typeof AuthenticatedDocenteProgramasNuevoRoute
+  '/docente/rubricas/nueva': typeof AuthenticatedDocenteRubricasNuevaRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -529,6 +537,7 @@ export interface FileRoutesByTo {
   '/docente/mapas/nuevo': typeof AuthenticatedDocenteMapasNuevoRoute
   '/docente/material/$id': typeof AuthenticatedDocenteMaterialIdRoute
   '/docente/programas/nuevo': typeof AuthenticatedDocenteProgramasNuevoRoute
+  '/docente/rubricas/nueva': typeof AuthenticatedDocenteRubricasNuevaRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -594,6 +603,7 @@ export interface FileRoutesById {
   '/_authenticated/docente/mapas/nuevo': typeof AuthenticatedDocenteMapasNuevoRoute
   '/_authenticated/docente/material/$id': typeof AuthenticatedDocenteMaterialIdRoute
   '/_authenticated/docente/programas/nuevo': typeof AuthenticatedDocenteProgramasNuevoRoute
+  '/_authenticated/docente/rubricas/nueva': typeof AuthenticatedDocenteRubricasNuevaRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -659,6 +669,7 @@ export interface FileRouteTypes {
     | '/docente/mapas/nuevo'
     | '/docente/material/$id'
     | '/docente/programas/nuevo'
+    | '/docente/rubricas/nueva'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -720,6 +731,7 @@ export interface FileRouteTypes {
     | '/docente/mapas/nuevo'
     | '/docente/material/$id'
     | '/docente/programas/nuevo'
+    | '/docente/rubricas/nueva'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -784,6 +796,7 @@ export interface FileRouteTypes {
     | '/_authenticated/docente/mapas/nuevo'
     | '/_authenticated/docente/material/$id'
     | '/_authenticated/docente/programas/nuevo'
+    | '/_authenticated/docente/rubricas/nueva'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -1222,6 +1235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDocenteProgramasNuevoRouteImport
       parentRoute: typeof AuthenticatedDocenteRoute
     }
+    '/_authenticated/docente/rubricas/nueva': {
+      id: '/_authenticated/docente/rubricas/nueva'
+      path: '/rubricas/nueva'
+      fullPath: '/docente/rubricas/nueva'
+      preLoaderRoute: typeof AuthenticatedDocenteRubricasNuevaRouteImport
+      parentRoute: typeof AuthenticatedDocenteRoute
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -1277,6 +1297,7 @@ interface AuthenticatedDocenteRouteChildren {
   AuthenticatedDocenteMapasNuevoRoute: typeof AuthenticatedDocenteMapasNuevoRoute
   AuthenticatedDocenteMaterialIdRoute: typeof AuthenticatedDocenteMaterialIdRoute
   AuthenticatedDocenteProgramasNuevoRoute: typeof AuthenticatedDocenteProgramasNuevoRoute
+  AuthenticatedDocenteRubricasNuevaRoute: typeof AuthenticatedDocenteRubricasNuevaRoute
   AuthenticatedDocenteFuentesIndexRoute: typeof AuthenticatedDocenteFuentesIndexRoute
 }
 
@@ -1298,6 +1319,8 @@ const AuthenticatedDocenteRouteChildren: AuthenticatedDocenteRouteChildren = {
   AuthenticatedDocenteMaterialIdRoute: AuthenticatedDocenteMaterialIdRoute,
   AuthenticatedDocenteProgramasNuevoRoute:
     AuthenticatedDocenteProgramasNuevoRoute,
+  AuthenticatedDocenteRubricasNuevaRoute:
+    AuthenticatedDocenteRubricasNuevaRoute,
   AuthenticatedDocenteFuentesIndexRoute: AuthenticatedDocenteFuentesIndexRoute,
 }
 

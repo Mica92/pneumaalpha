@@ -11,6 +11,7 @@ import {
 import { NODE_KIND_LABELS, QUESTION_TYPE_LABELS, RELATION_LABELS } from "./catalog";
 import { asResearch, matrixToMarkdown } from "./research";
 import { headerMarkdown, type PrintHeader } from "./insights";
+import { asCritical, criticalToMarkdown } from "./critical";
 
 export type Variant = "teacher" | "student";
 
@@ -39,6 +40,11 @@ export function materialToMarkdown(meta: PrintMeta, content: unknown, variant: V
   out.push(`# ${meta.title || L(lang, "Sin título", "Untitled")}`);
   if (metaLine) out.push(`*${metaLine}*`);
   if (variant === "teacher") out.push(`> ${L(lang, "Versión docente", "Teacher version")}`);
+
+  if (meta.kind === "rubric") {
+    out.push(...criticalToMarkdown(asCritical(content, lang), lang, variant));
+    return out.join("\n\n");
+  }
 
   if (meta.kind === "map") {
     const m = asMap(content);

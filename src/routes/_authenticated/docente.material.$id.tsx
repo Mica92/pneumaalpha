@@ -7,6 +7,8 @@ import { DocenteShell, SaveIndicator } from "@/components/docente/shell";
 import { DocEditor } from "@/components/docente/doc-editor";
 import { ExamEditor, issueText } from "@/components/docente/exam-editor";
 import { MapEditor } from "@/components/docente/map-editor";
+import { CriticalEditor } from "@/components/docente/critical-editor";
+import { asCritical, type CtContent } from "@/lib/docente/critical";
 import { ConceptMatrixView } from "@/components/docente/concept-matrix";
 import { asResearch, type ResearchContent } from "@/lib/docente/research";
 import { DocMarkdown } from "@/components/docente/doc-markdown";
@@ -95,6 +97,7 @@ function Workspace({ material }: { material: Material }) {
     if (kind === "exam") return asExam(material.content);
     if (kind === "map") return asMap(material.content);
     if (kind === "research") return asResearch(material.content);
+    if (kind === "rubric") return asCritical(material.content, material.language) as unknown as Record<string, unknown>;
     return asDoc(material.content);
   }, [kind, material.content]);
   const auto = useAutosave<Record<string, unknown>>(material.id, { title: material.title, content: initialContent });
@@ -395,6 +398,12 @@ function Workspace({ material }: { material: Material }) {
               setContent={(u) => auto.setContent((p) => u(p as unknown as ExamContent) as unknown as Record<string, unknown>)}
               meta={{ concept: material.concept, discipline: material.discipline, subject: material.subject, level: material.level, language: material.language }}
               materialId={material.id}
+            />
+          ) : kind === "rubric" ? (
+            <CriticalEditor
+              content={auto.content as unknown as CtContent}
+              setContent={(u) => auto.setContent((p) => u(p as unknown as CtContent) as unknown as Record<string, unknown>)}
+              language={material.language}
             />
           ) : kind === "map" ? (
             <MapEditor

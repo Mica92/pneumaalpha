@@ -114,3 +114,9 @@
 - [x] P1: profundidad progresiva (Breve/Equilibrado/Profundo), nombres del menú, portada simplificada con ejemplo educativo, contraste en modo oscuro
 - [x] P2: PDF de conversación y síntesis, enlaces privados revocables (copia fija, caducidad 7/30 días o nunca, sin indexar)
 - [x] P3: motor socrático adaptativo (intervenciones A–F y andamiaje), Laboratorio de argumentos con extracción y orígenes, confrontación entre pensadores, cierre con revisión y caso de transferencia
+
+# Kionas Docente — Rúbricas de pensamiento crítico
+- [x] P1 Rúbrica analítica de seis dimensiones, niveles 1–4 y NO, versiones y exportación
+- [x] P2 Generador de actividades alineadas y plantilla de decisión argumentada
+- [x] P3 Banco de formas A–D con reservadas y plan pre/post contrabalanceado
+- Fuera de alcance por decisión del dueño: corrección asistida y evaluación institucional (P4–P5)
