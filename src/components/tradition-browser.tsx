@@ -84,7 +84,7 @@ export function TraditionBrowser({
           value={query}
           onChange={(e) => search(e.target.value)}
           placeholder={tr("dialogue.text5")}
-          className="focus-mist w-full rounded-md border border-border bg-background/70 px-4 py-2.5 text-small text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-bronze/60"
+          className="focus-mist w-full rounded-md border border-border bg-background/70 px-4 py-2.5 text-small text-foreground placeholder:text-muted-foreground transition-colors hover:border-bronze/60"
         />
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost"

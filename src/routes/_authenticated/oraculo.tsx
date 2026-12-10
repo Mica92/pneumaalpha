@@ -172,7 +172,7 @@ function OraclePage() {
             className="self-start"
           />
           <div className="flex items-center justify-between">
-            <span className="font-mono text-micro uppercase tracking-[0.25em] text-muted-foreground/70">
+            <span className="font-mono text-micro uppercase tracking-[0.25em] text-muted-foreground">
               {inquiry.length}/2000
             </span>
             <button
@@ -411,7 +411,7 @@ function OraclePage() {
         )}
 
         {!result && !submitting && (
-          <p className="mt-10 text-micro text-muted-foreground/80">
+          <p className="mt-10 text-micro text-muted-foreground">
             {es
               ? "La filosofía aplicada es el motor. La claridad es el resultado."
               : "Applied philosophy is the engine. Clarity is the result."}

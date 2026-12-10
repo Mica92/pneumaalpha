@@ -199,7 +199,7 @@ export function PerspectivePicker({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={es ? "Buscar: libertad, poder, duelo…" : "Search: freedom, power, grief…"}
-          className="page-form focus-mist w-full max-w-sm px-4 py-2.5 text-small text-foreground placeholder:text-muted-foreground/70"
+          className="page-form focus-mist w-full max-w-sm px-4 py-2.5 text-small text-foreground placeholder:text-muted-foreground"
         />
         <button
           type="button"
@@ -423,7 +423,7 @@ function FilterGroup({
   return (
     <div className="flex flex-col gap-2">
       <p className="label">{label}</p>
-      {hint && <p className="-mt-1 text-micro text-muted-foreground/70">{hint}</p>}
+      {hint && <p className="-mt-1 text-micro text-muted-foreground">{hint}</p>}
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );

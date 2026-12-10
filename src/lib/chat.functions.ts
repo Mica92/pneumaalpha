@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { DEFAULT_DEPTH, depthDirective, recentWindow, stageFor } from "@/lib/depth";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
@@ -15,6 +16,7 @@ const SendSchema = z.object({
   messages: z.array(z.any()),
   language: LanguageSchema.optional(),
   tone: z.string().optional(),
+  depth: z.enum(["brief", "balanced", "deep"]).optional(),
 });
 const ClearSchema = z.object({ philosopher: PhilosopherSchema });
 const MigrateSchema = z.object({
@@ -151,8 +153,19 @@ export const sendChat = createServerFn({ method: "POST" })
     const gateway = createLovableAiGatewayProvider(apiKey);
     const model = gateway("google/gemini-3-flash-preview");
 
-    const modelMessages = await convertToModelMessages(messages);
-    const baseSystem = buildSystemPrompt(philosopher, memoryLines, data.language ?? "es", data.tone);
+    const modelMessages = await convertToModelMessages(recentWindow(messages));
+    const userTexts = messages
+      .filter((m) => m.role === "user")
+      .map((m) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("\n"));
+    const depth = data.depth ?? DEFAULT_DEPTH;
+    const depthBlock = depthDirective(stageFor(userTexts, depth), depth, data.language ?? "es");
+    const baseSystem = buildSystemPrompt(
+      philosopher,
+      memoryLines,
+      data.language ?? "es",
+      data.tone,
+      depthBlock,
+    );
 
     // Safety layer: evaluated before the philosophical persona speaks.
     const lang = data.language ?? "es";

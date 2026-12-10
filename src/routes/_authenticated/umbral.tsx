@@ -184,7 +184,7 @@ function Index() {
             >
               {lang === "es" ? "Instrumentos" : "Instruments"}
             </h2>
-            <span className="font-mono text-micro tracking-widest text-muted-foreground/70">
+            <span className="font-mono text-micro tracking-widest text-muted-foreground">
               {String(FEATURES.length).padStart(2, "0")}
             </span>
           </div>
@@ -237,7 +237,7 @@ function Index() {
           >
             {lang === "es" ? "Las mentes" : "The minds"}
           </h2>
-          <span className="font-mono text-micro tracking-widest text-muted-foreground/70">
+          <span className="font-mono text-micro tracking-widest text-muted-foreground">
             {String(PHILOSOPHER_LIST.length).padStart(2, "0")}
           </span>
         </div>
@@ -282,7 +282,7 @@ function Index() {
                 </div>
 
                 {/* Index marker — top-right, clinical */}
-                <span className="absolute right-5 top-5 font-mono text-micro tracking-widest text-muted-foreground/70">
+                <span className="absolute right-5 top-5 font-mono text-micro tracking-widest text-muted-foreground">
                   {String(i + 1).padStart(2, "0")} /{" "}
                   {String(PHILOSOPHER_LIST.length).padStart(2, "0")}
                 </span>

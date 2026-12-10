@@ -225,7 +225,7 @@ function ModerationPanel() {
         >
           {t("library.moderation")}
         </h2>
-        <span className="font-mono text-micro tracking-widest text-muted-foreground/70">
+        <span className="font-mono text-micro tracking-widest text-muted-foreground">
           {t("library.pending", { n: String(rows.length) })}
         </span>
       </div>

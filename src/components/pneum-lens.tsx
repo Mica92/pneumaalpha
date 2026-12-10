@@ -82,7 +82,7 @@ export function PneumLensBody({ reading, loading, lang, onContrast, onAsk, onSav
               <li key={concept}>
                 {concept}
                 {i < r.concepts.length - 1 && (
-                  <span className="pl-2 text-muted-foreground/60">·</span>
+                  <span className="pl-2 text-muted-foreground">·</span>
                 )}
               </li>
             ))}

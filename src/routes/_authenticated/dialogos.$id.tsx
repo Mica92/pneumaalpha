@@ -271,7 +271,7 @@ function DialogoPage() {
                 rows={2}
                 maxLength={2000}
                 placeholder={tr("dialogue.text22")}
-                className="focus-mist w-full resize-y rounded-md border border-border bg-background/70 px-4 py-3 text-body leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground/70 hover:border-bronze/60"
+                className="focus-mist w-full resize-y rounded-md border border-border bg-background/70 px-4 py-3 text-body leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground hover:border-bronze/60"
               />
               <Button variant="ghost"
                 type="submit"
@@ -298,7 +298,7 @@ function DialogoPage() {
               rows={2}
               maxLength={800}
               placeholder={tr("dialogue.text24")}
-              className="focus-mist mt-3 w-full resize-y rounded-md border border-border bg-background/70 px-4 py-3 text-body leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground/70 hover:border-bronze/60"
+              className="focus-mist mt-3 w-full resize-y rounded-md border border-border bg-background/70 px-4 py-3 text-body leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground hover:border-bronze/60"
             />
 
             <div className="mt-5">
@@ -349,7 +349,7 @@ function DialogoPage() {
               rows={4}
               maxLength={2000}
               placeholder={tr("dialogue.text28")}
-              className="focus-mist mt-3 w-full resize-y rounded-md border border-border bg-background/70 px-4 py-3 text-body leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground/70 hover:border-bronze/60"
+              className="focus-mist mt-3 w-full resize-y rounded-md border border-border bg-background/70 px-4 py-3 text-body leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground hover:border-bronze/60"
             />
             <Button variant="ghost"
               type="button"

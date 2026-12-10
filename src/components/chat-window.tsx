@@ -16,6 +16,7 @@ import {
 import { seedAquinasCorpus, countSources } from "@/lib/rag.functions";
 import { PHILOSOPHERS, PHILOSOPHER_LIST, type PhilosopherId } from "@/lib/philosophers";
 import { loadStoredTone } from "@/lib/tones";
+import { DEFAULT_DEPTH, DEPTHS, loadStoredDepth, storeDepth, type DepthId } from "@/lib/depth";
 
 import { useI18n, LanguageSelector } from "@/lib/i18n";
 import { useVoiceDictation } from "@/hooks/use-voice-dictation";
@@ -218,6 +219,10 @@ function ChatBody({
 
   const langRef = useRef(lang);
   langRef.current = lang;
+  const [depth, setDepth] = useState<DepthId>(DEFAULT_DEPTH);
+  useEffect(() => setDepth(loadStoredDepth()), []);
+  const depthRef = useRef(depth);
+  depthRef.current = depth;
 
   const transport = useMemo(
     () =>
@@ -230,6 +235,7 @@ function ChatBody({
               messages: body.messages,
               language: langRef.current,
               tone: loadStoredTone() ?? undefined,
+              depth: depthRef.current,
             },
           })) as Response;
         },
@@ -645,7 +651,7 @@ function ChatBody({
                 <h1 className="truncate font-display text-subtitle font-light tracking-wide text-foreground">
                   {meta.name}
                 </h1>
-                <span className="block truncate whitespace-nowrap text-micro uppercase tracking-[0.3em] text-muted-foreground/80">
+                <span className="block truncate whitespace-nowrap text-micro uppercase tracking-[0.3em] text-muted-foreground">
                   {lang === "es" ? "Ver ficha" : "View profile"}
                 </span>
               </div>
@@ -968,6 +974,35 @@ function ChatBody({
         </div>
 
         <footer className="sticky bottom-0 z-20 border-t border-border/60 bg-background/85 px-3 pt-3 pb-20 backdrop-blur-xl md:px-4 md:pb-safe">
+          <div
+            role="radiogroup"
+            aria-label={lang === "es" ? "Profundidad de las respuestas" : "Answer depth"}
+            className="mx-auto mb-2 flex max-w-3xl items-center gap-1"
+          >
+            <span className="mr-2 text-micro uppercase tracking-[0.25em] text-muted-foreground">
+              {lang === "es" ? "Profundidad" : "Depth"}
+            </span>
+            {DEPTHS.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                role="radio"
+                aria-checked={depth === d.id}
+                title={d.hint[lang]}
+                onClick={() => {
+                  setDepth(d.id);
+                  storeDepth(d.id);
+                }}
+                className={`focus-mist rounded-full border px-3 py-1 text-micro transition-colors ${
+                  depth === d.id
+                    ? "border-primary bg-primary/15 text-foreground"
+                    : "border-border/70 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {d.label[lang]}
+              </button>
+            ))}
+          </div>
           <ThinkingComposer
             ref={inputRef}
             lang={lang}
@@ -1088,7 +1123,7 @@ function ChatBody({
                   <h2 className="mt-1 font-display text-base font-light text-foreground">
                     {t("chat.archive.title", { name: meta.name })}
                   </h2>
-                  <p className="mt-1.5 font-mono text-micro uppercase tracking-[0.2em] text-muted-foreground/80">
+                  <p className="mt-1.5 font-mono text-micro uppercase tracking-[0.2em] text-muted-foreground">
                     {t("chat.archive.subtitle", { name: meta.name })}
                   </p>
                 </div>
@@ -1126,7 +1161,7 @@ function ChatBody({
                             <span className="font-display text-micro uppercase tracking-[0.3em] text-muted-foreground">
                               {author}
                             </span>
-                            <span className="font-mono text-micro tracking-[0.15em] text-muted-foreground/70">
+                            <span className="font-mono text-micro tracking-[0.15em] text-muted-foreground">
                               {stamp}
                             </span>
                           </div>
@@ -1197,7 +1232,7 @@ function ChatBody({
                         <ol className="flex flex-col gap-1.5">
                           {preview.slice(-40).map((m) => (
                             <li key={m.id} className="flex gap-2 text-micro">
-                              <span className="shrink-0 text-micro uppercase tracking-[0.14em] text-muted-foreground/80 pt-0.5 w-14">
+                              <span className="shrink-0 text-micro uppercase tracking-[0.14em] text-muted-foreground pt-0.5 w-14">
                                 {m.role === "user" ? t("chat.you") : t("chat.migrate.assistant")}
                               </span>
                               <span className="flex-1 text-foreground/75 line-clamp-2">

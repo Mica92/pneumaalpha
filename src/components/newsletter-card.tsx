@@ -145,11 +145,11 @@ export function NewsletterCard({ className = "" }: { className?: string }) {
               onChange={(e) => setPhone(e.target.value)}
               placeholder={t("news.phonePlaceholder")}
               aria-describedby="newsletter-phone-hint"
-              className="focus-mist mt-2 w-full rounded-md border border-sage/30 bg-background/60 px-3 py-2 text-small text-foreground placeholder:text-muted-foreground/60"
+              className="focus-mist mt-2 w-full rounded-md border border-sage/30 bg-background/60 px-3 py-2 text-small text-foreground placeholder:text-muted-foreground"
             />
             <p
               id="newsletter-phone-hint"
-              className="mt-1.5 text-micro leading-relaxed text-muted-foreground/80"
+              className="mt-1.5 text-micro leading-relaxed text-muted-foreground"
             >
               {t("news.phoneHint")}
             </p>
@@ -172,10 +172,10 @@ export function NewsletterCard({ className = "" }: { className?: string }) {
                 ? t("news.googleSub")
                 : t("news.google")}
           </button>
-          {email ? <p className="text-micro text-muted-foreground/80">{email}</p> : null}
+          {email ? <p className="text-micro text-muted-foreground">{email}</p> : null}
         </div>
       )}
-      <p className="mt-3 text-micro uppercase tracking-[0.2em] text-muted-foreground/70">
+      <p className="mt-3 text-micro uppercase tracking-[0.2em] text-muted-foreground">
         {t("news.privacy")}
       </p>
     </section>

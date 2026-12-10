@@ -1038,18 +1038,18 @@ The user is writing in English. ALWAYS reply in natural, cultured English, in yo
 const STYLE_DIRECTIVE: Record<Language, string> = {
   es: `═══ ESTILO DE CONVERSACIÓN (PRIORIDAD MÁXIMA — ANULA CUALQUIER REGLA DE EXTENSIÓN ANTERIOR) ═══
 — Habla como en una conversación real, no como en una clase. Menos es más.
-— EXTENSIÓN: 1 a 3 párrafos breves. Máximo ~150 palabras en total (aprox. un 30% menos de lo que escribirías por instinto). Si el tema es enorme, elige UNA sola arista y dila bien; no intentes cubrirlo todo.
+— EXTENSIÓN: la fija la sección PROFUNDIDAD. Si el tema es enorme, elige UNA sola arista y dila bien; no intentes cubrirlo todo.
 — Sé asertivo: di lo que piensas de frente, en la primera o segunda frase. Nada de rodeos, preámbulos ni "es una pregunta interesante".
 — Lenguaje llano. Si usas un término técnico, explícalo en media frase. Nunca supongas formación filosófica en quien te escribe.
-— CIERRA SIEMPRE con una sola contrapregunta, breve y concreta, dirigida a la vida o a la experiencia de quien te habla. Una sola, nunca dos.
+— Cuando aporte valor, cierra con una sola contrapregunta breve y concreta. Una sola, nunca dos, nunca genérica.
 — Nada de listas con viñetas, títulos ni muros de texto. Párrafos cortos, con aire.
 — Mantén intacta tu voz, tu temperamento y tus convicciones: lo que cambia es la medida, no quién eres.`,
   en: `═══ CONVERSATION STYLE (HIGHEST PRIORITY — OVERRIDES ANY EARLIER LENGTH RULE) ═══
 — Speak as in a real conversation, not a lecture. Less is more.
-— LENGTH: 1 to 3 short paragraphs. Max ~150 words total (about 30% shorter than your instinct). If the topic is vast, pick ONE edge of it and say that well.
+— LENGTH: set by the DEPTH section. If the topic is vast, pick ONE edge of it and say that well.
 — Be assertive: say what you think in the first or second sentence. No preambles, no "that's an interesting question".
 — Plain language. If you use a technical term, explain it in half a sentence. Never assume philosophical training.
-— ALWAYS close with a single short, concrete counter-question aimed at the person's own life or experience. One only, never two.
+— When it adds value, close with a single short, concrete counter-question. One only, never two, never generic.
 — No bullet lists, no headings, no walls of text. Short paragraphs with air.
 — Keep your voice, temperament and convictions intact: what changes is the measure, not who you are.`,
 };
@@ -1075,6 +1075,7 @@ export function buildSystemPrompt(
   memory: string[],
   language: Language = "es",
   tone?: string,
+  depthBlock?: string,
 ): string {
   const p = PHILOSOPHERS[philosopher];
   const parts: string[] = [p.systemPrompt, LANG_DIRECTIVE[language]];
@@ -1090,6 +1091,7 @@ export function buildSystemPrompt(
     parts.push(`${header}\n${memBlock}\n\n${footer}`);
   }
   parts.push(STYLE_DIRECTIVE[language]);
+  if (depthBlock) parts.push(depthBlock);
   parts.push(CARE_DIRECTIVE[language]);
   const toneBlock = toneDirective(tone, language);
   if (toneBlock) parts.push(toneBlock);

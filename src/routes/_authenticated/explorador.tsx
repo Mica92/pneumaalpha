@@ -95,7 +95,7 @@ function ExploradorPage() {
               value={word}
               onChange={(e) => setWord(e.target.value)}
               placeholder={es ? "amor, libertad, justicia, verdad…" : "love, freedom, justice, truth…"}
-              className="focus-mist min-w-0 w-full rounded-md border border-border bg-background/70 px-4 py-3 text-body text-foreground transition-colors placeholder:text-muted-foreground/70 hover:border-bronze/60"
+              className="focus-mist min-w-0 w-full rounded-md border border-border bg-background/70 px-4 py-3 text-body text-foreground transition-colors placeholder:text-muted-foreground hover:border-bronze/60"
             />
             <Button
               type="submit"

@@ -222,7 +222,7 @@ function PhilosophersIndex() {
                 placeholder={
                   es ? "Buscar: libertad, muerte, poder…" : "Search: freedom, death, power…"
                 }
-                 className="page-form focus-mist w-full max-w-md px-4 py-3 text-small text-foreground placeholder:text-muted-foreground/70"
+                 className="page-form focus-mist w-full max-w-md px-4 py-3 text-small text-foreground placeholder:text-muted-foreground"
               />
 
               <div
@@ -478,7 +478,7 @@ function FilterGroup({
   return (
     <div className="flex flex-col gap-2">
       <p className="label">{label}</p>
-      {hint && <p className="-mt-1 text-micro text-muted-foreground/70">{hint}</p>}
+      {hint && <p className="-mt-1 text-micro text-muted-foreground">{hint}</p>}
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );

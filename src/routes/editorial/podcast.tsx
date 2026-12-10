@@ -304,7 +304,7 @@ function PodcastPage() {
                   >
                     {t("podcast.restart")}
                   </button>
-                  <span className="font-mono text-micro tracking-widest text-muted-foreground/80">
+                  <span className="font-mono text-micro tracking-widest text-muted-foreground">
                     ≈ {minutes} min · {chunkTotal > 0 ? `${chunkIndex + 1}/${chunkTotal}` : "—"}
                     {buffering ? ` · ${t("podcast.buffering")}` : ""}
                   </span>
@@ -383,7 +383,7 @@ function PodcastPage() {
             >
               {t("podcast.catalogue")}
             </h2>
-            <span className="font-mono text-micro tracking-widest text-muted-foreground/70">
+            <span className="font-mono text-micro tracking-widest text-muted-foreground">
               {String(PODCAST_BOOKS.length).padStart(2, "0")}
             </span>
           </div>
@@ -402,7 +402,7 @@ function PodcastPage() {
                 <div>
                   <div className="flex items-baseline justify-between">
                     <span className="font-display text-lg text-mist">{b.glyph}</span>
-                    <span className="font-mono text-micro tracking-widest text-muted-foreground/70">
+                    <span className="font-mono text-micro tracking-widest text-muted-foreground">
                       {b.year}
                     </span>
                   </div>

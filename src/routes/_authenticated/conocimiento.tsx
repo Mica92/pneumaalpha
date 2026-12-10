@@ -182,7 +182,7 @@ function KnowledgePage() {
                 <p className="text-small leading-relaxed text-muted-foreground">
                   {t("knowledge.empty.body")}
                 </p>
-                <p className="mt-2 font-mono text-micro text-muted-foreground/70">
+                <p className="mt-2 font-mono text-micro text-muted-foreground">
                   {GRAPH_NODES.length} {t("knowledge.nodes")}
                 </p>
               </div>
@@ -190,7 +190,7 @@ function KnowledgePage() {
           </aside>
         </div>
 
-        <p className="mt-3 text-micro leading-relaxed text-muted-foreground/70">
+        <p className="mt-3 text-micro leading-relaxed text-muted-foreground">
           {t("knowledge.legend")}
         </p>
       </main>

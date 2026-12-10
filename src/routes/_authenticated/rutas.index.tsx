@@ -71,7 +71,7 @@ function RoutesIndex() {
                   <ol className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-micro text-bronze-bright">
                     {r.steps.map((s, i) => (
                       <li key={s.philosopher}>
-                        {i > 0 && <span className="mr-2 text-muted-foreground/50">→</span>}
+                        {i > 0 && <span className="mr-2 text-muted-foreground">→</span>}
                         {PHILOSOPHERS[s.philosopher]?.name}
                       </li>
                     ))}

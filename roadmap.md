@@ -111,6 +111,6 @@
 
 ## Kionas Platform 2.0 (brief de diciembre 2026)
 - [x] P0: pregunta del Oráculo/Explorar se envía sola al elegir filósofo, una sola vez (sin reenvío al recargar)
-- [ ] P1: respuestas progresivas, nombres de navegación, portada, ejemplo educativo, contraste modo oscuro
+- [x] P1: profundidad progresiva (Breve/Equilibrado/Profundo), nombres del menú, portada simplificada con ejemplo educativo, contraste en modo oscuro
 - [ ] P2: PDF de conversación y síntesis, enlaces privados revocables
 - [ ] P3: motor socrático, laboratorio de argumentos, confrontación, revisión y transferencia

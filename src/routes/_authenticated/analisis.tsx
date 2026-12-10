@@ -144,7 +144,7 @@ function AnalysisPage() {
             }}
           />
           <div className="flex items-center justify-between">
-            <span className="font-mono text-micro uppercase tracking-[0.25em] text-muted-foreground/70">
+            <span className="font-mono text-micro uppercase tracking-[0.25em] text-muted-foreground">
               {input.length}/6000
             </span>
             <button

@@ -84,7 +84,7 @@ export function MemoryInspector({
                     {o.in_map ? ` · ${c.inMap}` : ""}
                   </p>
                   <p
-                    className={`mt-1.5 text-small leading-relaxed ${o.muted ? "text-muted-foreground/60 line-through" : "text-foreground/90"}`}
+                    className={`mt-1.5 text-small leading-relaxed ${o.muted ? "text-muted-foreground line-through" : "text-foreground/90"}`}
                   >
                     {o.text}
                   </p>

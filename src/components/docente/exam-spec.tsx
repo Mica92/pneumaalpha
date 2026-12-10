@@ -16,7 +16,7 @@ export function SpecMatrixPanel({ exam }: { exam: ExamContent }) {
   const share = higherOrderShare(m);
   if (m.rows.length === 0) return null;
   const cell = (c: { count: number; points: number }) =>
-    c.count === 0 ? <span className="text-muted-foreground/40">·</span> : <span className="tabular-nums">{c.count} <span className="text-muted-foreground">/ {c.points}</span></span>;
+    c.count === 0 ? <span className="text-muted-foreground">·</span> : <span className="tabular-nums">{c.count} <span className="text-muted-foreground">/ {c.points}</span></span>;
   return (
     <section aria-labelledby="spec" className="rounded-lg border border-border p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

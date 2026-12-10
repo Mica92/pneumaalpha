@@ -61,7 +61,7 @@ function DocenteHome() {
             onChange={(e) => setConcept(e.target.value)}
             maxLength={200}
             placeholder={tr("Explora un concepto, pregunta, autor o problema académico…", "Explore a concept, question, author or academic problem…")}
-            className="focus-mist mt-4 w-full border-b border-border bg-transparent py-3 font-serif text-xl text-foreground placeholder:text-muted-foreground/60"
+            className="focus-mist mt-4 w-full border-b border-border bg-transparent py-3 font-serif text-xl text-foreground placeholder:text-muted-foreground"
           />
           <div className="mt-5 flex flex-wrap gap-2">
             <button type="submit" className="btn-gold focus-mist px-4 py-2 text-small">

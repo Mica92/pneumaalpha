@@ -29,7 +29,7 @@ export function emptyConfig(lang: "es" | "en", seed: Partial<BaseConfig> = {}): 
 }
 
 export const inputCls =
-  "focus-mist w-full rounded-md border border-border bg-input/60 px-3 py-2 text-body text-foreground placeholder:text-muted-foreground/70";
+  "focus-mist w-full rounded-md border border-border bg-input/60 px-3 py-2 text-body text-foreground placeholder:text-muted-foreground";
 
 export function Field({
   label,

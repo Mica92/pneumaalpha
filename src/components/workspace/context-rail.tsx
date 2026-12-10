@@ -133,7 +133,7 @@ export function ContextRail({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={c.search}
             aria-label={c.search}
-            className="focus-mist w-full rounded-md border border-border/60 bg-background/60 px-2.5 py-1.5 text-micro text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-bronze/50"
+            className="focus-mist w-full rounded-md border border-border/60 bg-background/60 px-2.5 py-1.5 text-micro text-foreground placeholder:text-muted-foreground transition-colors hover:border-bronze/50"
           />
           {objects.length === 0 ? (
             <p className="text-micro leading-relaxed text-muted-foreground">{c.empty}</p>

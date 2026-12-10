@@ -14,9 +14,10 @@ type NavItem = { to: string; es: string; en: string };
 
 /** Navegación mínima: cuatro entradas. Todo lo demás vive dentro del recorrido. */
 const PRIMARY: readonly NavItem[] = [
-  { to: "/mi-mapa", es: "Mapa", en: "Map" },
-  { to: "/explorar", es: "Explorar", en: "Explore" },
-  { to: "/filosofos", es: "Perspectivas", en: "Perspectives" },
+  { to: "/explorar", es: "Explorar ideas", en: "Explore ideas" },
+  { to: "/filosofos", es: "Filósofos", en: "Philosophers" },
+  { to: "/comparar", es: "Comparar filósofos", en: "Compare philosophers" },
+  { to: "/mi-mapa", es: "Mi mapa de ideas", en: "My idea map" },
   { to: "/ideas", es: "Ideas", en: "Ideas" },
   { to: "/editorial", es: "Editorial", en: "Editorial" },
   { to: "/docente", es: "Docente", en: "Teachers" },
@@ -188,7 +189,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
               onClick={() => setOpen(false)}
               className="focus-mist border-b border-border/30 py-3 text-small text-muted-foreground transition-colors hover:text-foreground"
             >
-              {lang === "es" ? "Historial" : "History"}
+              {lang === "es" ? "Mi recorrido intelectual" : "My intellectual journey"}
             </Link>
             <a
               href={WEBSITE_URL}
@@ -232,7 +233,7 @@ export function MobileTabBar() {
   const { lang } = useI18n();
   const tabs: readonly NavItem[] = [
     { to: "/", es: "Inicio", en: "Home" },
-    { to: "/mi-mapa", es: "Mapa", en: "Map" },
+    { to: "/mi-mapa", es: "Mi mapa", en: "My map" },
     { to: "/explorar", es: "Explorar", en: "Explore" },
     { to: "/ideas", es: "Ideas", en: "Ideas" },
   ];

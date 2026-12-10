@@ -127,7 +127,7 @@ export const ThinkingComposer = forwardRef<HTMLTextAreaElement, Props>(function 
             ta.style.height = "auto";
             ta.style.height = Math.min(ta.scrollHeight, 220) + "px";
           }}
-          className="focus-mist w-full resize-none bg-transparent px-2 py-2 text-body leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/80 disabled:opacity-50"
+          className="focus-mist w-full resize-none bg-transparent px-2 py-2 text-body leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-50"
         />
 
         <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/40 pt-2">

@@ -193,7 +193,7 @@ function ComparePage() {
               <p className="label">
                 {es ? "Mentes elegidas" : "Chosen minds"} · {seats.length}/{MAX_COMPARE}
               </p>
-              <span className="text-micro text-muted-foreground/70">
+              <span className="text-micro text-muted-foreground">
                 {es ? "Elige entre 2 y 4" : "Pick 2 to 4"}
               </span>
             </div>

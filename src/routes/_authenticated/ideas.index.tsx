@@ -69,7 +69,7 @@ function IdeasIndex() {
                   <p className="mt-4 line-clamp-3 text-small leading-relaxed text-muted-foreground">
                     {idea.explanation[lang]}
                   </p>
-                  <p className="mt-auto pt-5 text-micro text-muted-foreground/80">
+                  <p className="mt-auto pt-5 text-micro text-muted-foreground">
                     {idea.philosophers.map((p) => PHILOSOPHERS[p]?.name).join(" · ")}
                   </p>
                 </Link>

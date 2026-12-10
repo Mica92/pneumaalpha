@@ -121,7 +121,7 @@ function ReportPage() {
               {report.summary && (
                 <p className="mt-5 text-body text-foreground/85">{report.summary}</p>
               )}
-              <p className="mt-5 font-mono text-micro uppercase tracking-[0.25em] text-muted-foreground/70">
+              <p className="mt-5 font-mono text-micro uppercase tracking-[0.25em] text-muted-foreground">
                 {t("report.basedOn", { n: String(report.messagesAnalyzed) })}
               </p>
             </section>
@@ -148,7 +148,7 @@ function ReportPage() {
                           <span className="text-micro uppercase tracking-[0.2em] text-foreground/80">
                             {t(`report.signal.${key}`)}
                           </span>
-                          <span className="font-mono text-micro text-muted-foreground/80">
+                          <span className="font-mono text-micro text-muted-foreground">
                             {val}/100
                           </span>
                         </div>
@@ -274,7 +274,7 @@ function ReportPage() {
               >
                 {t("report.again")}
               </button>
-              <span className="font-mono text-micro uppercase tracking-[0.25em] text-muted-foreground/70">
+              <span className="font-mono text-micro uppercase tracking-[0.25em] text-muted-foreground">
                 {new Date(report.generatedAt).toLocaleString(lang === "es" ? "es-ES" : "en-US")}
               </span>
             </div>
