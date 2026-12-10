@@ -120,3 +120,9 @@
 - [x] P2 Generador de actividades alineadas y plantilla de decisión argumentada
 - [x] P3 Banco de formas A–D con reservadas y plan pre/post contrabalanceado
 - Fuera de alcance por decisión del dueño: corrección asistida y evaluación institucional (P4–P5)
+
+# Retirada del Laboratorio de argumentos
+- [x] Quitar la entrada del menú y el botón de la conversación
+- [x] `/laboratorio` redirige al inicio
+- [x] Eliminar la página, el mapa SVG y el código propio
+- [x] Borrar los mapas guardados
