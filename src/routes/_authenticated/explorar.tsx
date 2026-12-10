@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SITE_URL } from "@/lib/site";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -365,6 +365,25 @@ function ExplorePage() {
               </ul>
             </div>
           )}
+        </section>
+
+        <section id="ideas" aria-labelledby="ideas-title" className="mt-20 scroll-mt-24">
+          <p className="label">{lang === "es" ? "Grandes ideas" : "Great ideas"}</p>
+          <h2 id="ideas-title" className="mt-3 font-serif text-heading font-light text-foreground">
+            {lang === "es" ? "Entra por la idea, no por el autor" : "Enter through the idea, not the author"}
+          </h2>
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+            {IDEAS.map((idea) => (
+              <li key={idea.id}>
+                <Link to="/ideas/$id" params={{ id: idea.id }} className="card-editorial focus-mist flex h-full flex-col p-6">
+                  <h3 className="font-serif text-xl font-light text-foreground">{idea.title[lang]}</h3>
+                  <p className="mt-2 text-small text-bronze-bright">{idea.short[lang]}</p>
+                  <p className="mt-3 line-clamp-3 text-small leading-relaxed text-muted-foreground">{idea.explanation[lang]}</p>
+                  <p className="mt-auto pt-4 text-micro text-muted-foreground">{idea.philosophers.map((p) => PHILOSOPHERS[p]?.name).join(" · ")}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
       <SiteFooter />

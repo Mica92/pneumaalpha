@@ -19,8 +19,6 @@ const PRIMARY: readonly NavItem[] = [
   { to: "/comparar", es: "Comparar filósofos", en: "Compare philosophers" },
   { to: "/laboratorio", es: "Laboratorio de argumentos", en: "Argument Lab" },
   { to: "/mi-mapa", es: "Mi mapa de ideas", en: "My idea map" },
-  { to: "/ideas", es: "Ideas", en: "Ideas" },
-  { to: "/editorial", es: "Editorial", en: "Editorial" },
   { to: "/docente", es: "Docente", en: "Teachers" },
 ] as const;
 
@@ -236,7 +234,6 @@ export function MobileTabBar() {
     { to: "/", es: "Inicio", en: "Home" },
     { to: "/mi-mapa", es: "Mi mapa", en: "My map" },
     { to: "/explorar", es: "Explorar", en: "Explore" },
-    { to: "/ideas", es: "Ideas", en: "Ideas" },
   ];
   return (
     <nav

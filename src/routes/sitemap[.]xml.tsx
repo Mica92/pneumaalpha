@@ -3,7 +3,6 @@ import type {} from "@tanstack/react-start";
 import { PHILOSOPHER_LIST } from "@/lib/philosophers";
 import { SITUATIONS } from "@/lib/situations";
 import { SITE_URL } from "@/lib/site";
-import { EDITORIAL_ARTICLES } from "@/lib/editorial";
 import { IDEAS, ROUTES } from "@/lib/discovery";
 import { TRADITION_LIST } from "@/lib/traditions";
 
@@ -23,8 +22,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           "/reporte",
           "/conocimiento",
           "/analisis",
-          "/editorial",
-          "/editorial/podcast",
           "/modo-socrates",
           "/privacy",
           "/terminos",
@@ -33,7 +30,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           "/explorador",
           "/situaciones",
           ...SITUATIONS.map((s) => `/situaciones/${s.id}`),
-          ...EDITORIAL_ARTICLES.map((a) => `/editorial/${a.category}/${a.slug}`),
           ...PHILOSOPHER_LIST.map((p) => `/${p.id}`),
           ...PHILOSOPHER_LIST.map((p) => `/filosofos/${p.id}`),
           ...IDEAS.map((i) => `/ideas/${i.id}`),

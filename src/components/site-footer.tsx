@@ -9,7 +9,6 @@ const GROUPS = [
     {to:"/explorar",es:"Explorar",en:"Explore"},
     {to:"/filosofos",es:"Perspectivas",en:"Perspectives"},
     {to:"/ideas",es:"Ideas",en:"Ideas"},
-    {to:"/editorial",es:"Editorial",en:"Editorial"},
   ]},
   { es:"Instrumentos", en:"Instruments", links:[
     {to:"/oraculo",es:"Espacio de reflexión",en:"Reflection space"},
