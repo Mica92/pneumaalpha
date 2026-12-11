@@ -132,5 +132,5 @@
 - [x] P1 Incorporar cinco autores y cuatro categorías con perfiles y fuentes
 - [x] P2 Integrar catálogo, exploración, comparación, búsqueda y grafo existentes
 - [x] P3 Validar y ajustar profundidad contextual compartida
-- [ ] P4 Verificar rigor, filtros, conteos y accesibilidad
-- [ ] P5 Ejecutar pruebas y recorridos reales en escritorio y móvil; documentar límites
+- [x] P4 Verificar rigor, filtros, conteos y accesibilidad
+- [x] P5 Ejecutar pruebas y recorridos reales en escritorio y móvil; documentar límites (docs/philosophical-expansion.md)
