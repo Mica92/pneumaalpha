@@ -68,11 +68,20 @@ export function CourseMapSection(props: Props) {
   );
 }
 
-function Course({ program, subject, discipline, title, blocks, raw, onChange, owner }: Props & { owner: string }) {
+function Course({
+  program,
+  subject,
+  discipline,
+  title,
+  blocks,
+  raw,
+  onChange,
+  owner,
+}: Props & { owner: string }) {
   const { lang } = useI18n();
   const es = lang === "es",
     ix = es ? 0 : 1;
-  const [examFirst,setExamFirst]=useState(false);
+  const [examFirst, setExamFirst] = useState(false);
   const [draftEntry, start] = useState<Entry | null>(null);
   const [view, setView] = useState(0);
   const [selected, select] = useState<string | null>(null);
@@ -123,7 +132,13 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
   const item = entries.find((i) => i.id === selected);
   const graph = useMemo(() => {
     const nodes: MapNode[] = [
-      { id: root, label: title || views[0][ix], kind: "domain", typeLabel: views[0][ix], pinned: true },
+      {
+        id: root,
+        label: title || views[0][ix],
+        kind: "domain",
+        typeLabel: views[0][ix],
+        pinned: true,
+      },
     ];
     const links: MapEdge[] = [];
     const activity = new Set(map.events.map((e) => e.id));
@@ -161,7 +176,13 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
         target: i.id,
         kind: "relatedTo",
         origin: "recorded",
-        relation: ids.has(i.parent) ? (es ? "Vinculado a" : "Linked to") : es ? "Incluye" : "Includes",
+        relation: ids.has(i.parent)
+          ? es
+            ? "Vinculado a"
+            : "Linked to"
+          : es
+            ? "Incluye"
+            : "Includes",
       });
     }
     return { nodes, links };
@@ -178,12 +199,37 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
   };
   const target = entries.some((i) => i.id === parent) ? parent : "";
   const chosen = eligible.find((r) => r.resource + ":" + r.id === choice);
-  if (draftEntry) return (
-    <GapDraft examFirst={examFirst} program={program} subject={subject || title} discipline={discipline} entry={draftEntry}
-      entries={entries} blocks={blocks} lang={lang} mark={map.marks[draftEntry.id] ?? blank}
-      cancel={() => {setExamFirst(false);start(null)}}
-      linked={(id) => record({id:"material:"+id, ref:id, resource:"material", label:"", type:"activity", parent:draftEntry.id}, "link")} />
-  );
+  if (draftEntry)
+    return (
+      <GapDraft
+        examFirst={examFirst}
+        program={program}
+        subject={subject || title}
+        discipline={discipline}
+        entry={draftEntry}
+        entries={entries}
+        blocks={blocks}
+        lang={lang}
+        mark={map.marks[draftEntry.id] ?? blank}
+        cancel={() => {
+          setExamFirst(false);
+          start(null);
+        }}
+        linked={(id) =>
+          record(
+            {
+              id: "material:" + id,
+              ref: id,
+              resource: "material",
+              label: "",
+              type: "activity",
+              parent: draftEntry.id,
+            },
+            "link",
+          )
+        }
+      />
+    );
   const missing = map.items.filter((i) => i.resource && !entries.some((n) => n.id === i.id));
   return (
     <div className="mt-5 space-y-4">
@@ -332,7 +378,12 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
           {!materials.isPending &&
             !sources.isPending &&
             missing.map((i) => (
-              <button key={i.id} type="button" className={button} onClick={() => record(i, "unlink")}>
+              <button
+                key={i.id}
+                type="button"
+                className={button}
+                onClick={() => record(i, "unlink")}
+              >
                 {es ? "Desvincular recurso no disponible" : "Unlink unavailable resource"} ·{" "}
                 {i.ref?.slice(0, 8)}
               </button>
@@ -343,7 +394,9 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
         <ol className="max-h-48 overflow-y-auto text-small">
           {!map.events.length && (
             <li>
-              {es ? "Todavía no hay cambios registrados en el mapa." : "No map changes recorded yet."}
+              {es
+                ? "Todavía no hay cambios registrados en el mapa."
+                : "No map changes recorded yet."}
             </li>
           )}
           {map.events.map((e, index) => (
@@ -363,7 +416,9 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
         </p>
       )}
       {graph.nodes.length === 1 && (
-        <p role="status">{es ? "Esta vista aún no tiene contenidos." : "No content in this view yet."}</p>
+        <p role="status">
+          {es ? "Esta vista aún no tiene contenidos." : "No content in this view yet."}
+        </p>
       )}
       <MapWorkspace
         lang={lang}
@@ -372,22 +427,49 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
         selected={selected === root || item ? selected : null}
         onSelect={select}
         selectedLabel={item?.label || title}
-        question={selected && <MapQuestion key={selected} node={selected} course={program} lang={lang}
-          available={id=>id===root||entries.some(e=>e.id===id)}
-          open={id=>{setView(0);select(id)}}
-          prepare={id=>{
-            const goal=entries.find(e=>e.id===id && e.type==="objective");
-            if(goal){select(null);setExamFirst(true);start(goal)}
-          }}/>}
-
+        question={
+          selected && (
+            <MapQuestion
+              key={selected}
+              node={selected}
+              course={program}
+              lang={lang}
+              available={(id) => id === root || entries.some((e) => e.id === id)}
+              open={(id) => {
+                setView(0);
+                select(id);
+              }}
+              prepare={(id) => {
+                const goal = entries.find((e) => e.id === id && e.type === "objective");
+                if (goal) {
+                  select(null);
+                  setExamFirst(true);
+                  start(goal);
+                }
+              }}
+            />
+          )
+        }
         panel={
           item ? (
             <Review
               key={item.id}
               entry={item}
-                program={program}
-                lesson={item.resource==="material" && materials.data?.some(m=>m.id===item.ref && m.kind==="class") ? item.ref : undefined}
-              prepare={view===4 ? ()=>{ select(null); start(item); } : undefined}
+              program={program}
+              lesson={
+                item.resource === "material" &&
+                materials.data?.some((m) => m.id === item.ref && m.kind === "class")
+                  ? item.ref
+                  : undefined
+              }
+              prepare={
+                view === 4
+                  ? () => {
+                      select(null);
+                      start(item);
+                    }
+                  : undefined
+              }
               mark={map.marks[item.id] ?? blank}
               body={
                 item.id.startsWith("block:")
@@ -396,7 +478,9 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
               }
               save={(m) => record(item, "review", m)}
               close={() => select(null)}
-              unlink={map.items.some((i) => i.id === item.id) ? () => record(item, "unlink") : undefined}
+              unlink={
+                map.items.some((i) => i.id === item.id) ? () => record(item, "unlink") : undefined
+              }
             />
           ) : (
             <div className="p-4">
@@ -420,7 +504,8 @@ function Course({ program, subject, discipline, title, blocks, raw, onChange, ow
 }
 
 function Review({
-  program,lesson,
+  program,
+  lesson,
   prepare,
   entry,
   mark,
@@ -429,7 +514,8 @@ function Review({
   close,
   unlink,
 }: {
-  program:string; lesson?:string;
+  program: string;
+  lesson?: string;
   prepare?: () => void;
   entry: Entry;
   mark: Mark;
@@ -442,12 +528,14 @@ function Review({
   const es = lang === "es";
   const [draft, setDraft] = useState(mark);
   const [inspect, setInspect] = useState(false);
-  const {user}=useAuth();
-  const getObservations=useServerFn(transferObservations);
-  const observations=useQuery({
-    queryKey:["class-observations",user?.id,program,lesson],
-    enabled:!!user && !!lesson && inspect, retry:false,gcTime:0,
-    queryFn:()=>getObservations({data:{program,lesson:lesson!}}),
+  const { user } = useAuth();
+  const getObservations = useServerFn(transferObservations);
+  const observations = useQuery({
+    queryKey: ["class-observations", user?.id, program, lesson],
+    enabled: !!user && !!lesson && inspect,
+    retry: false,
+    gcTime: 0,
+    queryFn: () => getObservations({ data: { program, lesson: lesson! } }),
   });
   const [reinforce, setReinforce] = useState(!!mark.reinforce);
   return (
@@ -457,15 +545,30 @@ function Review({
       </button>
       <p className="label">{names[entry.type][es ? 0 : 1]}</p>
       <h3 className="break-words font-serif text-xl">{entry.label}</h3>
-      {prepare && <div>
-        <p>{mark.reinforce || (!mark.worked ? (es?"Sin confirmación de trabajo":"Teaching unconfirmed") : (es?"Sin evidencia registrada":"No evidence recorded"))}</p>
-        <button type="button" className={button} onClick={prepare}>
-          {es?"Preparar clase, guía o examen":"Prepare class, guide or exam"}
-        </button>
-      </div>}
+      {prepare && (
+        <div>
+          <p>
+            {mark.reinforce ||
+              (!mark.worked
+                ? es
+                  ? "Sin confirmación de trabajo"
+                  : "Teaching unconfirmed"
+                : es
+                  ? "Sin evidencia registrada"
+                  : "No evidence recorded")}
+          </p>
+          <button type="button" className={button} onClick={prepare}>
+            {es ? "Preparar clase, guía o examen" : "Prepare class, guide or exam"}
+          </button>
+        </div>
+      )}
       {body && <p className="whitespace-pre-wrap">{body}</p>}
       {entry.ref && entry.resource === "material" && (
-        <Link className="focus-mist underline" to="/docente/material/$id" params={{ id: entry.ref }}>
+        <Link
+          className="focus-mist underline"
+          to="/docente/material/$id"
+          params={{ id: entry.ref }}
+        >
           {es ? "Abrir material" : "Open material"}
         </Link>
       )}
@@ -483,41 +586,108 @@ function Review({
         {es ? "Confirmo que se trabajó" : "I confirm this was taught"}
       </label>
       <label className="block">
-        {es ? "Evidencia observada, sin datos personales" : "Observed evidence, without personal data"}
+        {es
+          ? "Evidencia observada, sin datos personales"
+          : "Observed evidence, without personal data"}
         <textarea
           className={field}
           maxLength={350}
           value={draft.evidence}
-          onChange={(e) => setDraft({ ...draft, evidence: e.target.value, rubricId: e.target.value.trim() ? draft.rubricId : undefined })}
+          onChange={(e) =>
+            setDraft({
+              ...draft,
+              evidence: e.target.value,
+              rubricId: e.target.value.trim() ? draft.rubricId : undefined,
+            })
+          }
         />
       </label>
       <label className="block">
-        <input type="checkbox" checked={reinforce} onChange={(e) => setReinforce(e.target.checked)} />{" "}
+        <input
+          type="checkbox"
+          checked={reinforce}
+          onChange={(e) => setReinforce(e.target.checked)}
+        />{" "}
         {es ? "Necesita refuerzo" : "Needs reinforcement"}
       </label>
-      {lesson && draft.rubricId && draft.evidence.trim() && <Link className="focus-mist underline" to="/docente/material/$id" params={{id:draft.rubricId}}>{es?"Abrir rúbrica de origen":"Open source rubric"}</Link>}
+      {lesson && draft.rubricId && draft.evidence.trim() && (
+        <Link
+          className="focus-mist underline"
+          to="/docente/material/$id"
+          params={{ id: draft.rubricId }}
+        >
+          {es ? "Abrir rúbrica de origen" : "Open source rubric"}
+        </Link>
+      )}
       {lesson && (
         <div className="space-y-2">
-          <button type="button" className={button} aria-expanded={inspect} onClick={()=>setInspect(!inspect)}>
-            {es?"Revisar observaciones de rúbricas":"Review rubric observations"}
+          <button
+            type="button"
+            className={button}
+            aria-expanded={inspect}
+            onClick={() => setInspect(!inspect)}
+          >
+            {es ? "Revisar observaciones de rúbricas" : "Review rubric observations"}
           </button>
-          {inspect && (observations.isPending ? <p role="status">…</p> :
-            observations.isError ? <p role="alert">{es?"No se pudieron consultar las rúbricas.":"Unable to load rubrics."}</p> :
-            !observations.data?.length ? <p>{es?"Sin observaciones en las últimas 20 rúbricas vinculadas.":"No observations in the last 20 linked rubrics."}</p> :
-            observations.data.map(r=>{
-              const combined=[draft.evidence.trim(),r.observation].filter(Boolean).join("\n");
-              return <div key={r.id} className="border-t border-border pt-3">
-                <Link className="focus-mist underline" to="/docente/material/$id" params={{id:r.id}}>{r.title}</Link>
-                <p className="text-micro">{new Date(r.updated).toLocaleString(lang)}</p>
-                <p>{r.observation}</p>
-                <button type="button" className={button} disabled={combined.length>350||draft.evidence.includes(r.observation)||!!(draft.rubricId && draft.rubricId!==r.id)}
-                  onClick={()=>{setDraft({...draft,evidence:combined, rubricId:r.id});setInspect(false)}}>
-                  {es?"Confirmar y añadir a la revisión":"Confirm and add to review"}
-                </button>
-                <p>{draft.rubricId && draft.rubricId!==r.id ? (es?"Ya hay una rúbrica vinculada. Borra la evidencia para cambiarla.":"A rubric is already linked. Clear evidence to replace it.") : combined.length>350 ? (es?"Resume la evidencia en 350 caracteres.":"Shorten the evidence to 350 characters.") :
-                  (es?"Revisa el texto y pulsa Guardar revisión para vincularlo.":"Review the text and select Save review to link it.")}</p>
-              </div>
-            }))}
+          {inspect &&
+            (observations.isPending ? (
+              <p role="status">…</p>
+            ) : observations.isError ? (
+              <p role="alert">
+                {es ? "No se pudieron consultar las rúbricas." : "Unable to load rubrics."}
+              </p>
+            ) : !observations.data?.length ? (
+              <p>
+                {es
+                  ? "Sin observaciones en las últimas 20 rúbricas vinculadas."
+                  : "No observations in the last 20 linked rubrics."}
+              </p>
+            ) : (
+              observations.data.map((r) => {
+                const combined = [draft.evidence.trim(), r.observation].filter(Boolean).join("\n");
+                return (
+                  <div key={r.id} className="border-t border-border pt-3">
+                    <Link
+                      className="focus-mist underline"
+                      to="/docente/material/$id"
+                      params={{ id: r.id }}
+                    >
+                      {r.title}
+                    </Link>
+                    <p className="text-micro">{new Date(r.updated).toLocaleString(lang)}</p>
+                    <p>{r.observation}</p>
+                    <button
+                      type="button"
+                      className={button}
+                      disabled={
+                        combined.length > 350 ||
+                        draft.evidence.includes(r.observation) ||
+                        !!(draft.rubricId && draft.rubricId !== r.id)
+                      }
+                      onClick={() => {
+                        setDraft({ ...draft, evidence: combined, rubricId: r.id });
+                        setInspect(false);
+                      }}
+                    >
+                      {es ? "Confirmar y añadir a la revisión" : "Confirm and add to review"}
+                    </button>
+                    <p>
+                      {draft.rubricId && draft.rubricId !== r.id
+                        ? es
+                          ? "Ya hay una rúbrica vinculada. Borra la evidencia para cambiarla."
+                          : "A rubric is already linked. Clear evidence to replace it."
+                        : combined.length > 350
+                          ? es
+                            ? "Resume la evidencia en 350 caracteres."
+                            : "Shorten the evidence to 350 characters."
+                          : es
+                            ? "Revisa el texto y pulsa Guardar revisión para vincularlo."
+                            : "Review the text and select Save review to link it."}
+                    </p>
+                  </div>
+                );
+              })
+            ))}
         </div>
       )}
       {reinforce && (

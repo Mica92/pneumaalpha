@@ -136,11 +136,19 @@ export const listMaterials = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z
-      .object({ kind: KIND.optional(), activeOnly: z.boolean().optional(), limit: z.number().int().min(1).max(200).default(100) })
+      .object({
+        kind: KIND.optional(),
+        activeOnly: z.boolean().optional(),
+        limit: z.number().int().min(1).max(200).default(100),
+      })
       .parse(input ?? {}),
   )
   .handler(async ({ data, context }): Promise<MaterialSummary[]> => {
-    await assertTeacher(context.supabase, context.userId, context.claims as Record<string, unknown>);
+    await assertTeacher(
+      context.supabase,
+      context.userId,
+      context.claims as Record<string, unknown>,
+    );
     let q = context.supabase
       .from("teaching_materials")
       .select(SUMMARY_COLS)
@@ -192,8 +200,12 @@ export const createMaterial = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<{ id: string }> => {
     await assertTeacher(context.supabase, context.userId, context.claims as Record<string, unknown>);
     if (data.sourceMaterialId) {
-      const source = await context.supabase.from("teaching_materials")
-        .select("id, kind").eq("user_id", context.userId).eq("id", data.sourceMaterialId).maybeSingle();
+      const source = await context.supabase
+        .from("teaching_materials")
+        .select("id, kind")
+        .eq("user_id", context.userId)
+        .eq("id", data.sourceMaterialId)
+        .maybeSingle();
       if (source.error) throw source.error;
       if (!source.data || (data.config.courseDraft === true && source.data.kind !== "curriculum")) {
         throw new Error("NOT_FOUND");

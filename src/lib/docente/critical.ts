@@ -343,14 +343,15 @@ export function asCritical(v: unknown, lang: Lang = "es"): CtContent {
       prompt: str(a["prompt"], base.activity.prompt),
       caseText: str(a["caseText"]),
       product: str(a["product"], base.activity.product),
-      minutes: typeof a["minutes"] === "number" && a["minutes"] > 0 ? Math.min(600, a["minutes"]) : 15,
+      minutes:
+        typeof a["minutes"] === "number" && a["minutes"] > 0 ? Math.min(600, a["minutes"]) : 15,
       evidence: str(a["evidence"]),
       expected: str(a["expected"]),
     },
     form,
     reserved: v["reserved"] === true || (form !== null && FORMS[form].reserved),
     applications: apps,
-    ...(!form && isObj(v.transfer) ? {transfer:transferPlan(lang,v.transfer)} : {}),
+    ...(!form && isObj(v.transfer) ? { transfer: transferPlan(lang, v.transfer) } : {}),
   };
 }
 
@@ -367,7 +368,8 @@ export function alignmentIssues(c: CtContent): AlignmentIssue[] {
   if (!c.transfer && c.rubric.length === 0) out.push({ code: "no_criteria" });
   if (!a.evidence.trim()) out.push({ code: "no_evidence" });
   if ((a.operation === "evaluate_evidence" || a.operation === "transfer") && !a.caseText.trim()) out.push({ code: "no_case" });
-  if (c.transfer && (!c.transfer.second.trim() || c.transfer.second.trim()===a.caseText.trim())) out.push({code:"no_case"});
+  if (c.transfer && (!c.transfer.second.trim() || c.transfer.second.trim() === a.caseText.trim()))
+    out.push({ code: "no_case" });
   const allowed = new Set<CtDimension>([...OPERATION_DIMENSIONS[a.operation], "metacognition"]);
   const p = a.prompt.toLowerCase();
   if (/objeci|objection/.test(p)) allowed.add("objections");
@@ -418,8 +420,8 @@ export function rubricTable(c: CtContent, lang: Lang): string[] {
   ];
   if (c.transfer) {
     for (const row of c.transfer.rows) {
-      const badge=row.noEvidence ? T(lang," · Sin evidencia"," · No evidence") : "";
-      out.push("| **"+cell(row.name+badge)+"** | "+row.levels.map(cell).join(" | ")+" |");
+      const badge = row.noEvidence ? T(lang, " · Sin evidencia", " · No evidence") : "";
+      out.push("| **" + cell(row.name + badge) + "** | " + row.levels.map(cell).join(" | ") + " |");
     }
     return out;
   }
@@ -438,8 +440,12 @@ export function criticalToMarkdown(c: CtContent, lang: Lang, variant: "teacher" 
   out.push(`## ${T(lang, "Actividad", "Activity")}`);
   out.push(`*${T(lang, "Tiempo orientativo", "Suggested time")}: ${a.minutes} min · ${T(lang, "Producto", "Product")}: ${a.product}*`);
   if (c.transfer) {
-    out.push("### "+T(lang,"Caso inicial","Initial case"),a.caseText.trim(),
-      "### "+T(lang,"Caso de transferencia","Transfer case"),c.transfer.second.trim());
+    out.push(
+      "### " + T(lang, "Caso inicial", "Initial case"),
+      a.caseText.trim(),
+      "### " + T(lang, "Caso de transferencia", "Transfer case"),
+      c.transfer.second.trim(),
+    );
   } else if (a.caseText.trim()) out.push(`### ${T(lang, "Caso", "Case")}`, a.caseText.trim());
   out.push(`### ${T(lang, "Consigna", "Prompt")}`, a.prompt.trim());
   if (variant === "student") return out;
@@ -450,7 +456,11 @@ export function criticalToMarkdown(c: CtContent, lang: Lang, variant: "teacher" 
   if (a.expected.trim()) out.push(`- **${T(lang, "Operación esperada", "Expected operation")}:** ${a.expected}`);
   out.push(`## ${T(lang, "Rúbrica de pensamiento crítico", "Critical-thinking rubric")}`);
   out.push(rubricTable(c, lang).join("\n"));
-  if (c.transfer?.observation.trim()) out.push("### "+T(lang,"Observación docente","Teacher observation"),c.transfer.observation.trim());
+  if (c.transfer?.observation.trim())
+    out.push(
+      "### " + T(lang, "Observación docente", "Teacher observation"),
+      c.transfer.observation.trim(),
+    );
   const ex = c.rubric.filter((r) => r.examples.trim());
   if (ex.length) {
     out.push(`### ${T(lang, "Ejemplos de desempeño", "Performance examples")}`);

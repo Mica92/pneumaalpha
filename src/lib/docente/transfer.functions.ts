@@ -6,7 +6,6 @@ import { resolveConversion } from "./conversions";
 import { asDoc } from "./model";
 import { asCritical, fromClass } from "./critical";
 import { readCourse } from "./course-map";
-import type { Json } from "@/integrations/supabase/types";
 
 export const createTransfer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -23,7 +22,11 @@ export const createTransfer = createServerFn({ method: "POST" })
       .is("archived_at", null)
       .maybeSingle();
     if (error) throw error;
-    if (!source || source.kind !== "class" || !resolveConversion("class_transfer", source.kind, "rubric"))
+    if (
+      !source ||
+      source.kind !== "class" ||
+      !resolveConversion("class_transfer", source.kind, "rubric")
+    )
       throw new Error("NOT_FOUND");
     const lang = source.language === "en" ? "en" : "es";
     const obj = asDoc(source.content)
@@ -54,7 +57,7 @@ export const createTransfer = createServerFn({ method: "POST" })
         source_synced_at: source.updated_at,
         conversion: "class_transfer",
         config: {},
-        content: content as unknown as Json,
+        content,
       })
       .select("id")
       .single();
@@ -80,7 +83,10 @@ export const transferObservations = createServerFn({ method: "POST" })
     const program = pair.data.find((m) => m.id === data.program && m.kind === "curriculum");
     const lesson = pair.data.find((m) => m.id === data.lesson && m.kind === "class");
     if (!program || !lesson) throw new Error("NOT_FOUND");
-    const map = readCourse(program.id, (program.content as { courseMap?: unknown } | null)?.courseMap);
+    const map = readCourse(
+      program.id,
+      (program.content as { courseMap?: unknown } | null)?.courseMap,
+    );
     if (
       lesson.source_material_id !== program.id &&
       !map.items.some((i) => i.resource === "material" && i.ref === lesson.id)
@@ -99,6 +105,8 @@ export const transferObservations = createServerFn({ method: "POST" })
     if (result.error) throw result.error;
     return result.data.flatMap((row) => {
       const observation = asCritical(row.content).transfer?.observation.trim();
-      return observation ? [{ id: row.id, title: row.title, observation, updated: row.updated_at }] : [];
+      return observation
+        ? [{ id: row.id, title: row.title, observation, updated: row.updated_at }]
+        : [];
     });
   });

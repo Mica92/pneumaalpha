@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [6595630557c5cd2b01c7b6d1258471531bf1b9c5, ad92c7fba0ed64ee00d41401f210f8aeb64a22a1]
+        ref: [9c24987826e7cb8ccee702be85ca47227f2e5cb6]
     env:
       VITE_SUPABASE_URL: http://127.0.0.1:54321
       VITE_SUPABASE_PUBLISHABLE_KEY: synthetic
@@ -22,6 +22,7 @@ jobs:
         with:
           ref: ${{ matrix.ref }}
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 24

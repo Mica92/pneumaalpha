@@ -47,7 +47,14 @@ function score(text: string, terms: Set<string>) {
   for (const term of terms) if (words.has(term)) count++;
   return count;
 }
-const priority = { selected: 10000, "same-dialogue": 15, atlas: 8, linked: 12, course: 0, journey: 0 };
+const priority = {
+  selected: 10000,
+  "same-dialogue": 15,
+  atlas: 8,
+  linked: 12,
+  course: 0,
+  journey: 0,
+};
 export function createRetriever(options: Partial<Limits> = {}, now = Date.now) {
   const limits = { ...defaults, ...options };
   for (const n of Object.values(limits))
@@ -66,7 +73,13 @@ export function createRetriever(options: Partial<Limits> = {}, now = Date.now) {
     const at = now();
     for (const [key, v] of cache) if (v.expires <= at) cache.delete(key);
     const terms = tokens(request.query);
-    const prefix = await fingerprint(["map-v1", scope, request.lang, request.node, request.query.trim()]);
+    const prefix = await fingerprint([
+      "map-v1",
+      scope,
+      request.lang,
+      request.node,
+      request.query.trim(),
+    ]);
     let processed = 0,
       hits = 0;
     const ranked = await Promise.all(
@@ -98,7 +111,9 @@ export function createRetriever(options: Partial<Limits> = {}, now = Date.now) {
     );
     ranked.sort(
       (a, b) =>
-        b.rank - a.rank || (b.r.date ?? "").localeCompare(a.r.date ?? "") || a.r.id.localeCompare(b.r.id),
+        b.rank - a.rank ||
+        (b.r.date ?? "").localeCompare(a.r.date ?? "") ||
+        a.r.id.localeCompare(b.r.id),
     );
     const fragments: Fragment[] = [];
     for (const { r } of ranked) {

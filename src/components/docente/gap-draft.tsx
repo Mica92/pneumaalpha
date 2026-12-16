@@ -19,10 +19,12 @@ import {
   type Mode,
 } from "@/lib/docente/gap-draft";
 
-const button = "focus-mist rounded-md border border-border px-4 py-2 text-small aria-pressed:underline";
-const field = "focus-mist block w-full rounded border border-border bg-background p-3 text-foreground";
+const button =
+  "focus-mist rounded-md border border-border px-4 py-2 text-small aria-pressed:underline";
+const field =
+  "focus-mist block w-full rounded border border-border bg-background p-3 text-foreground";
 export function GapDraft({
-  examFirst=false,
+  examFirst = false,
   program,
   subject,
   discipline,
@@ -34,7 +36,7 @@ export function GapDraft({
   cancel,
   linked,
 }: {
-  examFirst?:boolean;
+  examFirst?: boolean;
   program: string;
   subject: string;
   discipline: string;
@@ -46,7 +48,11 @@ export function GapDraft({
   cancel: () => void;
   linked: (id: string) => void;
 }) {
-  const [s, set] = useState(() => {const seed=preset(entry,entries,blocks,subject,lang);if(examFirst)seed.format="exam";return seed});
+  const [s, set] = useState(() => {
+    const seed = preset(entry, entries, blocks, subject, lang);
+    if (examFirst) seed.format = "exam";
+    return seed;
+  });
   const es = s.lang === "es";
   const [draft, edit] = useState<Draft | null>(null);
   const [mode, switchMode] = useState<Mode>("classroom");
@@ -69,8 +75,16 @@ export function GapDraft({
     ? { class: "Clase", guide: "Guía", exam: "Examen" }
     : { class: "Class", guide: "Guide", exam: "Exam" };
   const labels = es
-    ? { question: "Pregunta central", objective: "Objetivo", source: "Fuente pendiente de verificar" }
-    : { question: "Central question", objective: "Objective", source: "Source pending verification" };
+    ? {
+        question: "Pregunta central",
+        objective: "Objetivo",
+        source: "Fuente pendiente de verificar",
+      }
+    : {
+        question: "Central question",
+        objective: "Objective",
+        source: "Source pending verification",
+      };
   const meta = {
     concept: s.topic,
     subject: s.subject,
@@ -132,7 +146,12 @@ export function GapDraft({
       ) : (
         <>
           <p className="text-small">
-            {entry.label} · {examFirst ? (es?"Sin evaluación vinculada directamente.":"No directly linked assessment.") : reason(mark, s.lang)}
+            {entry.label} ·{" "}
+            {examFirst
+              ? es
+                ? "Sin evaluación vinculada directamente."
+                : "No directly linked assessment."
+              : reason(mark, s.lang)}
           </p>
           <fieldset disabled={busy} className="min-w-0 space-y-4">
             {!draft ? (
@@ -197,7 +216,9 @@ export function GapDraft({
                             if (match) set({ ...s, [k]: valueOfEntry(match, blocks) });
                           }}
                         >
-                          <option value="">{es ? "Elegir desde el mapa" : "Choose from map"}</option>
+                          <option value="">
+                            {es ? "Elegir desde el mapa" : "Choose from map"}
+                          </option>
                           {options.map((x) => (
                             <option key={x.id} value={x.id}>
                               {x.label}

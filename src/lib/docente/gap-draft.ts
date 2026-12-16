@@ -148,7 +148,11 @@ export function buildDraft(s: Setup): Draft {
     epistemic: "pedagogical",
     sources: [],
   });
-  const question = section("essential_question", es ? "Pregunta central" : "Central question", s.question);
+  const question = section(
+    "essential_question",
+    es ? "Pregunta central" : "Central question",
+    s.question,
+  );
   if (s.source.trim()) question.sources.push({ id: "d3-ref", text: s.source, status: "pending" });
   const sections = [
     section("objectives", es ? "Objetivo" : "Objective", s.objective),
@@ -163,7 +167,11 @@ export function buildDraft(s: Setup): Draft {
   ];
   if (s.format === "class")
     sections.push({
-      ...section("teacher_notes", es ? "Orientación docente" : "Teaching notes", guidance.join("\n")),
+      ...section(
+        "teacher_notes",
+        es ? "Orientación docente" : "Teaching notes",
+        guidance.join("\n"),
+      ),
       audience: "teacher",
     });
   return { format: s.format, content: { sections } };

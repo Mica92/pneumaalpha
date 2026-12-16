@@ -45,9 +45,27 @@ export const CONVERSIONS: Conversion[] = [
 
 /** Conversions run from inside an editor (not listed in "Convert into…"), kept here so labels and validation stay in one place. */
 export const EDITOR_CONVERSIONS: Conversion[] = [
-  { id: "class_transfer", from: ["class"], to: "rubric", label: {es:"Crear rúbrica de transferencia",en:"Create transfer rubric"}, instruction: "" },
-  { id: "map_discipline", from: ["map"], to: "map", label: { es: "Enfoque disciplinar", en: "Discipline focus" }, instruction: "Conserva el mapa de origen y añade relaciones propias de la disciplina indicada." },
-  { id: "base_map", from: ["map"], to: "map", label: { es: "Mapa base de Kionas", en: "Kionas base map" }, instruction: "" },
+  {
+    id: "class_transfer",
+    from: ["class"],
+    to: "rubric",
+    label: { es: "Crear rúbrica de transferencia", en: "Create transfer rubric" },
+    instruction: "",
+  },
+  {
+    id: "map_discipline",
+    from: ["map"],
+    to: "map",
+    label: { es: "Enfoque disciplinar", en: "Discipline focus" },
+    instruction: "Conserva el mapa de origen y añade relaciones propias de la disciplina indicada.",
+  },
+  {
+    id: "base_map",
+    from: ["map"],
+    to: "map",
+    label: { es: "Mapa base de Kionas", en: "Kionas base map" },
+    instruction: "",
+  },
 ];
 
 export function conversionsFor(kind: MaterialKind): Conversion[] {

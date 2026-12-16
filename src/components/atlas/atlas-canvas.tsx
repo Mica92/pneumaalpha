@@ -85,7 +85,16 @@ function drawShape(
   }
 }
 
-export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, className, preserveView = false, lang = "en" }: Props) {
+export function AtlasCanvas({
+  nodes,
+  links,
+  focus,
+  onSelect,
+  onSelectLink,
+  className,
+  preserveView = false,
+  lang = "en",
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -120,10 +129,11 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
     const now = performance.now();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const present = new Set(nodes.map((n) => n.id));
-    for (const id of [...sim.keys()]) if (!present.has(id)) {
-      sim.delete(id);
-      appearRef.current.delete(id);
-    }
+    for (const id of [...sim.keys()])
+      if (!present.has(id)) {
+        sim.delete(id);
+        appearRef.current.delete(id);
+      }
     nodes.forEach((n, i) => {
       if (sim.has(n.id)) return;
       const parent = links.find((l) => l.target === n.id || l.source === n.id);
@@ -133,8 +143,16 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
       const rad = anchor ? 60 + Math.random() * 40 : 180 + Math.random() * 120;
       sim.set(n.id, {
         id: n.id,
-        x: reduced ? (n.pinned ? 0 : 48 * Math.sqrt(i + 1) * Math.cos(i * 2.4)) : (anchor?.x ?? 0) + Math.cos(a) * rad,
-        y: reduced ? (n.pinned ? 0 : 48 * Math.sqrt(i + 1) * Math.sin(i * 2.4)) : (anchor?.y ?? 0) + Math.sin(a) * rad,
+        x: reduced
+          ? n.pinned
+            ? 0
+            : 48 * Math.sqrt(i + 1) * Math.cos(i * 2.4)
+          : (anchor?.x ?? 0) + Math.cos(a) * rad,
+        y: reduced
+          ? n.pinned
+            ? 0
+            : 48 * Math.sqrt(i + 1) * Math.sin(i * 2.4)
+          : (anchor?.y ?? 0) + Math.sin(a) * rad,
         vx: 0,
         vy: 0,
         r: BASE_R[n.kind] * (0.85 + (n.weight ?? 0.3) * 0.7),
@@ -307,8 +325,14 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
         ctx.globalAlpha = (f ? (active ? 0.7 : 0.07) : 0.2) * t;
         ctx.strokeStyle = active ? palette.accent : palette.border;
         ctx.lineWidth = (active ? 1.1 : 0.7) / view.k;
-        const pattern = l.origin === "suggested" ? [1, 5] : l.origin === "recorded" ? [9, 4]
-          : l.kind === "opposedTo" ? [4, 4] : [];
+        const pattern =
+          l.origin === "suggested"
+            ? [1, 5]
+            : l.origin === "recorded"
+              ? [9, 4]
+              : l.kind === "opposedTo"
+                ? [4, 4]
+                : [];
         ctx.setLineDash(pattern.map((length) => length / view.k));
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);

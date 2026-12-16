@@ -38,7 +38,11 @@ const schema = z.object({
   items: z.array(item),
   marks: z.record(z.string(), mark),
   events: z.array(
-    z.object({ id: z.string(), at: z.string(), action: z.enum(["link", "add", "review", "unlink"]) }),
+    z.object({
+      id: z.string(),
+      at: z.string(),
+      action: z.enum(["link", "add", "review", "unlink"]),
+    }),
   ),
 });
 export type CourseMap = z.infer<typeof schema>;
@@ -69,7 +73,9 @@ export function change(
   const marks = { ...map.marks };
   let items = map.items;
   if (action === "unlink") {
-    items = items.filter((i) => i.id !== id).map((i) => (i.parent === id ? { ...i, parent: "" } : i));
+    items = items
+      .filter((i) => i.id !== id)
+      .map((i) => (i.parent === id ? { ...i, parent: "" } : i));
     delete marks[id];
   } else if (action === "review" && next) {
     marks[id] = next;
@@ -98,7 +104,12 @@ export function courseEntries(map: CourseMap, blocks: Block[], resources: Resour
     const type = sections[s.key];
     if (typeof type !== "string" || !s.body.trim()) continue;
     // One section is a block, not a guessed number of objectives.
-    entries.push({ id: "block:" + s.id + ":" + revision(s.body.trim()), type, label: s.title, parent: "" });
+    entries.push({
+      id: "block:" + s.id + ":" + revision(s.body.trim()),
+      type,
+      label: s.title,
+      parent: "",
+    });
   }
   const used = new Set(map.items.map((i) => i.id));
   for (const i of map.items) {
@@ -109,7 +120,8 @@ export function courseEntries(map: CourseMap, blocks: Block[], resources: Resour
     }
   }
   for (const r of resources) {
-    if (r.resource !== "material" || r.parentId !== map.program || used.has("material:" + r.id)) continue;
+    if (r.resource !== "material" || r.parentId !== map.program || used.has("material:" + r.id))
+      continue;
     entries.push({
       id: "material:" + r.id,
       resource: "material",

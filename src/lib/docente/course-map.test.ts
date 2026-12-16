@@ -61,7 +61,10 @@ test("teacher corrects reinforcement independently of evidence and teaching", ()
     reinforce: "Faltan objeciones",
   });
   assert.ok(pending(marked.marks[entry.id]));
-  const revised = change(marked, entry, "review", date, { ...marked.marks[entry.id], reinforce: "" });
+  const revised = change(marked, entry, "review", date, {
+    ...marked.marks[entry.id],
+    reinforce: "",
+  });
   const saved = readCourse("a", JSON.parse(JSON.stringify(revised)));
   assert.equal(saved.marks[entry.id].evidence, "Ensayo");
   assert.equal(pending(saved.marks[entry.id]), false);
@@ -77,7 +80,12 @@ test("no invented objectives, rewritten outcomes require fresh review", () => {
 });
 test("unlink keeps the underlying resource and detaches children", () => {
   const linked = change(a, link, "link", date);
-  const child: Entry = { id: "question", type: "question", parent: link.id, label: "¿Qué es la libertad?" };
+  const child: Entry = {
+    id: "question",
+    type: "question",
+    parent: link.id,
+    label: "¿Qué es la libertad?",
+  };
   const updated = change(change(linked, child, "add", date), link, "unlink", date);
   assert.equal(updated.items[0].parent, "");
   assert.equal(resources[1].title, "Libertad");
