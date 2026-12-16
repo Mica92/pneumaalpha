@@ -22,6 +22,9 @@ jobs:
         with:
           ref: ${{ matrix.ref }}
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.2
@@ -46,5 +49,5 @@ jobs:
         if: always()
         run: |
           bun run lint --format json --output-file "$RUNNER_TEMP/lint.json" && exit 0
-          node -e 'let f=require(process.env.RUNNER_TEMP+"/lint.json");let e=f.flatMap(a=>a.messages.filter(m=>m.severity===2).map(m=>[a.filePath.replace(process.cwd(),""),m.ruleId,m.line]));console.log(e.length,"errores",e.filter(m=>m[1]!=="prettier/prettier").slice(0,70))'
+          node -e 'let f=require(process.env.RUNNER_TEMP+"/lint.json");let e=f.flatMap(a=>a.messages.filter(m=>m.severity===2).map(m=>[a.filePath.replace(process.cwd(),""),m.ruleId,m.line]));console.log(e.length,"errores",e.filter(m=>m[1]==="prettier/prettier").length,"formato",e.filter(m=>m[1]!=="prettier/prettier").slice(0,70))'
           exit 1
