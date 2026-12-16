@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [a49efa13c77ecc1b0bf9e8e8e68b8af63e0375ed, f20956927ce26d7a306c98d6724eb293cc7dcf2f]
+        ref: [7cb1b926a7e077e8685a80f54ea8803927bd3411]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -44,6 +44,53 @@ jobs:
         run: |
           bun run build > "$RUNNER_TEMP/build.log" 2>&1 || { tail -25 "$RUNNER_TEMP/build.log" | cut -c1-350; exit 1; }
           tail -4 "$RUNNER_TEMP/build.log"
+      - name: Browser
+        if: always()
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          export CHROME="$(which google-chrome)"
+          cat > ux-browser.cjs <<'END_SCRIPT'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require(process.env.RUNNER_TEMP+'/tools/node_modules/playwright-core');
+          const mock=`
+          export const Link=({to,search,children,className,onClick,...rest})=><a aria-label={rest["aria-label"]} href={to} className={className} data-query={JSON.stringify(typeof search==='function'?search({qid:"opaque"}):search)} onClick={onClick}>{children}</a>;
+          export const useRouterState=()=>"/docente",useNavigate=()=>()=>{},createFileRoute=()=>x=>x,useQueryClient=()=>({}),useQuery=()=>({data:[],isPending:false}),useServerFn=()=>()=>{},listMaterials=()=>{},MaterialRow=()=>null,useAuth=()=>({user:{id:"synthetic"}}),useTr=()=>((a,b)=>a),useDocenteAccess=()=>({data:{isAdmin:false}}),useI18n=()=>({lang:'es'}),LanguageSelector=()=><button>ES</button>,ThemeToggle=()=><button>Tema</button>,lovable={},supabase={},askMap=()=>{},cn=(...a)=>a.join(" "),WEBSITE_URL="https://kionas.app";
+          `;
+          const src=`
+          import {createRoot} from 'react-dom/client';
+          import {Route} from './src/routes/_authenticated/docente.index';
+          import {SiteFooter} from './src/components/site-footer';
+          import {MapQuestion} from './src/components/atlas/map-question';
+          import {MobileTabBar} from './src/components/site-nav';
+          createRoot(document.querySelector('main')).render(<><Route.component/><MapQuestion node="note:test" lang="es" available={()=>false} open={()=>{}} compare={q=>document.querySelector("output").textContent=q||"selected"}/><SiteFooter/><MobileTabBar/></>);
+          `;
+          (async()=>{
+          const bundle=await require('esbuild').build({stdin:{contents:src,loader:'tsx',resolveDir:process.cwd()},jsx:'automatic',bundle:true,write:false,define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'mock',setup(b){
+          b.onResolve({filter:/^(@tanstack|@\/)/},({path})=>{if(/^@\/(components\/(docente\/shell|site-nav|pneuma-mark)|lib\/question-handoff)$/.test(path))return;return {path:'mock',namespace:'mock'}});
+          b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:mock,loader:'tsx',resolveDir:process.cwd()}))}}]});
+          const styles=fs.globSync(".output/public/**/*.css").map(f=>fs.readFileSync(f,'utf8')).join('\n');assert(styles.includes("focus-mist"),'production CSS missing');
+          let browser=await chromium.launch({executablePath:process.env.CHROME,headless:true});
+          try{for(let width of [390,1440])for(let theme of ['light','dark']){
+          const p=await browser.newPage({viewport:{width,height:950}});p.on('pageerror',e=>console.log('UI error',e.message));await p.route('**/*',r=>r.abort());p.setDefaultTimeout(3500);
+          await p.setContent('<html class="'+theme+'"><body><main></main><output></output></body></html>');await p.addStyleTag({content:styles});await p.addScriptTag({content:bundle.outputFiles[0].text});await p.locator('#today-input').waitFor();
+          if(width===390)await p.getByLabel('Abrir menú').click();
+          assert.equal(await p.locator('header a[href="/comparar"],footer a[href="/comparar"],a[href="/docente/admin"]').count(),0);
+          assert(await p.locator('header a[href="/filosofos"]:visible').first().isVisible());
+          if(width===390)await p.getByLabel('Cerrar menú').click();
+          await p.locator('#today-input').fill("Libertad");await p.keyboard.press('Tab');assert(await p.locator('button:focus-visible').count());
+          const a=p.locator('nav[aria-label="Tareas principales"] a');assert.equal(await a.count(),4);
+          assert.deepEqual(await a.evaluateAll(aa=>aa.map(e=>e.getAttribute('href'))),['/docente/guias/nueva','/docente/examenes/nuevo','/docente/rubricas/nueva','/docente/fuentes']);
+          assert.equal(JSON.parse(await a.first().getAttribute("data-query")).concept,'Libertad');
+          assert.equal(await a.evaluateAll(aa=>new Set(aa.map(e=>getComputedStyle(e).backgroundColor)).size),4);
+          const footer=await p.locator('footer a').evaluateAll(aa=>aa.map(e=>e.getAttribute('href')));assert.equal(new Set(footer).size,footer.length);assert.equal(footer.length,10);
+          assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow');
+          const rects=await a.evaluateAll(aa=>aa.map(e=>e.getBoundingClientRect().top));assert.equal(rects[0]===rects[1],width>600);
+          const compare=p.getByRole("button",{name:"Comparar filósofos"});await compare.click();assert.equal(await p.locator("output").textContent(),"selected");
+          await p.getByText("Preguntar al mapa",{exact:true}).click();await p.locator('textarea').fill('¿Qué es la justicia?');await compare.click();assert.equal(await p.locator("output").textContent(),'¿Qué es la justicia?');
+          console.log('UI PASS',width,theme);await p.close()
+          }}finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          END_SCRIPT
+          node ux-browser.cjs
       - name: Lint
         if: always()
         run: |

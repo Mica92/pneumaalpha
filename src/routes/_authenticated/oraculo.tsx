@@ -378,7 +378,10 @@ function OraclePage() {
                   to="/filosofos"
                   search={{
                     qid: askedQid,
-                    seats: result.perspectives.map((p) => p.philosopher).slice(0, 3).join(","),
+                    seats: result.perspectives
+                      .map((p) => p.philosopher)
+                      .slice(0, 3)
+                      .join(","),
                   }}
                   className="btn-ghost-gold focus-mist px-5 py-3 text-small"
                 >

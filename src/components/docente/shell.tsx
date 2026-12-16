@@ -117,7 +117,15 @@ export function DocenteShell({ children, wide = false }: { children: ReactNode; 
   );
 }
 
-export function PageHeading({ eyebrow, title, lead }: { eyebrow?: string; title: string; lead?: string }) {
+export function PageHeading({
+  eyebrow,
+  title,
+  lead,
+}: {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+}) {
   return (
     <header className="mb-8">
       {eyebrow && <p className="label">{eyebrow}</p>}
@@ -127,7 +135,13 @@ export function PageHeading({ eyebrow, title, lead }: { eyebrow?: string; title:
   );
 }
 
-export function SaveIndicator({ state, onRetry }: { state: "saved" | "dirty" | "saving" | "error"; onRetry: () => void }) {
+export function SaveIndicator({
+  state,
+  onRetry,
+}: {
+  state: "saved" | "dirty" | "saving" | "error";
+  onRetry: () => void;
+}) {
   const tr = useTr();
   if (state === "error")
     return (
@@ -145,7 +159,10 @@ export function SaveIndicator({ state, onRetry }: { state: "saved" | "dirty" | "
         ? tr("Cambios sin guardar", "Unsaved changes")
         : tr("Guardado", "Saved");
   return (
-    <span role="status" className={cn("text-small", state === "saved" ? "text-muted-foreground" : "text-bronze")}>
+    <span
+      role="status"
+      className={cn("text-small", state === "saved" ? "text-muted-foreground" : "text-bronze")}
+    >
       {label}
     </span>
   );

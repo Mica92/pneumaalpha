@@ -73,7 +73,8 @@ function PhilosopherProfilePage() {
       <main className="route-enter relative z-10">
         <div className="mx-auto max-w-6xl px-5 pt-10 md:px-8 md:pt-14">
           <Link
-            to="/filosofos" search={{ qid }}
+            to="/filosofos"
+            search={{ qid }}
             className="focus-mist text-micro text-muted-foreground transition-colors hover:text-foreground"
           >
             ← {es ? "Todos los filósofos" : "All philosophers"}
@@ -102,9 +103,7 @@ function PhilosopherProfilePage() {
 
             <div>
               <p className="label">{p.subtitle[lang]}</p>
-              <h1 className="mt-3 font-serif text-display font-light text-foreground">
-                {p.name}
-              </h1>
+              <h1 className="mt-3 font-serif text-display font-light text-foreground">{p.name}</h1>
 
               <p className="mt-8 font-serif text-heading font-light italic text-bronze-bright">
                 {centralQuestion(id, lang)}
@@ -138,7 +137,9 @@ function PhilosopherProfilePage() {
                 </section>
               )}
 
-              <div className="mt-10"><PhilosopherReadings id={id} /></div>
+              <div className="mt-10">
+                <PhilosopherReadings id={id} />
+              </div>
 
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <Link
@@ -148,10 +149,14 @@ function PhilosopherProfilePage() {
                 >
                   {es ? `Conversar con ${p.name}` : `Talk with ${p.name}`}
                 </Link>
-                <Link to="/filosofos" search={{ seats: id, qid }} className="btn-ghost-gold focus-mist px-5 py-3 text-small">
-            {es ? "Comparar con otro filósofo" : "Compare with another philosopher"}
-          </Link>
-          <Link to="/rutas" className="btn-ghost-gold focus-mist px-5 py-3 text-small">
+                <Link
+                  to="/filosofos"
+                  search={{ seats: id, qid }}
+                  className="btn-ghost-gold focus-mist px-5 py-3 text-small"
+                >
+                  {es ? "Comparar con otro filósofo" : "Compare with another philosopher"}
+                </Link>
+                <Link to="/rutas" className="btn-ghost-gold focus-mist px-5 py-3 text-small">
                   {es ? "Ver rutas filosóficas" : "See philosophical paths"}
                 </Link>
               </div>

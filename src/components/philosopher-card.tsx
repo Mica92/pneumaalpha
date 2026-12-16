@@ -15,7 +15,8 @@ export function PhilosopherCard({ id, qid }: { id: PhilosopherId; qid?: string }
   return (
     <article className="card-editorial group flex h-full flex-col overflow-hidden">
       <Link
-        to="/filosofos/$id" search={{ qid }}
+        to="/filosofos/$id"
+        search={{ qid }}
         params={{ id }}
         className="focus-mist block"
         aria-label={`${p.name} — ${lang === "es" ? "ver perfil" : "view profile"}`}
@@ -68,7 +69,8 @@ export function PhilosopherCard({ id, qid }: { id: PhilosopherId; qid?: string }
             {lang === "es" ? "Conversar" : "Talk"}
           </Link>
           <Link
-            to="/filosofos/$id" search={{ qid }}
+            to="/filosofos/$id"
+            search={{ qid }}
             params={{ id }}
             className="focus-mist text-micro text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
