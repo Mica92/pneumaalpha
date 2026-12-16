@@ -1,3 +1,4 @@
+import { validateQid } from "@/lib/question-handoff";
 import { WEBSITE_URL } from "@/lib/site";
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -10,13 +11,10 @@ import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
-type NavItem = { to: string; es: string; en: string };
-
 /** Navegación mínima: cuatro entradas. Todo lo demás vive dentro del recorrido. */
-const PRIMARY: readonly NavItem[] = [
+const PRIMARY = [
   { to: "/explorar", es: "Explorar ideas", en: "Explore ideas" },
   { to: "/filosofos", es: "Filósofos", en: "Philosophers" },
-  { to: "/comparar", es: "Comparar filósofos", en: "Compare philosophers" },
   { to: "/mi-mapa", es: "Mi mapa de ideas", en: "My idea map" },
   { to: "/docente", es: "Docente", en: "Teachers" },
 ] as const;
@@ -51,7 +49,9 @@ export function SiteNav({ className = "" }: { className?: string }) {
   const avatar = (user?.user_metadata?.avatar_url as string | undefined) ?? null;
 
   async function signIn() {
-    await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}${window.location.pathname}` });
+    await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: `${window.location.origin}${window.location.pathname}`,
+    });
   }
 
   async function signOut() {
@@ -76,12 +76,12 @@ export function SiteNav({ className = "" }: { className?: string }) {
           <PneumaMark size={24} withWordmark />
         </Link>
 
-        <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden items-center gap-5 lg:flex">
           {PRIMARY.map((item) => (
             <Link
               key={item.to}
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              to={item.to as any}
+              to={item.to}
+              search={item.to === "/filosofos" || item.to === "/mi-mapa" ? validateQid : undefined}
               className="focus-mist whitespace-nowrap text-small text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "text-foreground" }}
             >
@@ -143,7 +143,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
           )}
         </div>
 
-        <div className="flex items-center gap-3 md:hidden">
+        <div className="flex items-center gap-3 lg:hidden">
           <Link
             to="/buscar"
             aria-label={lang === "es" ? "Buscar" : "Search"}
@@ -157,8 +157,16 @@ export function SiteNav({ className = "" }: { className?: string }) {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            aria-label={lang === "es" ? "Abrir menú" : "Open menu"}
-            className="focus-mist inline-flex h-9 w-9 items-center justify-center rounded-md border border-border/70 text-foreground"
+            aria-label={
+              open
+                ? lang === "es"
+                  ? "Cerrar menú"
+                  : "Close menu"
+                : lang === "es"
+                  ? "Abrir menú"
+                  : "Open menu"
+            }
+            className="focus-mist inline-flex h-11 w-11 items-center justify-center rounded-md border border-border/70 text-foreground"
           >
             <span aria-hidden="true" className="text-small">
               {open ? "✕" : "☰"}
@@ -168,13 +176,15 @@ export function SiteNav({ className = "" }: { className?: string }) {
       </nav>
 
       {open && (
-        <div className="max-h-[75dvh] overflow-y-auto border-t border-border/50 bg-background/98 md:hidden">
+        <div className="max-h-[75dvh] overflow-y-auto border-t border-border/50 bg-background/98 lg:hidden">
           <div className="mx-auto flex max-w-6xl flex-col px-5 py-3">
             {PRIMARY.map((item) => (
               <Link
                 key={item.to}
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                to={item.to as any}
+                to={item.to}
+                search={
+                  item.to === "/filosofos" || item.to === "/mi-mapa" ? validateQid : undefined
+                }
                 onClick={() => setOpen(false)}
                 className="focus-mist border-b border-border/30 py-3 text-small text-muted-foreground transition-colors hover:text-foreground"
                 activeProps={{ className: "text-foreground" }}
@@ -226,25 +236,25 @@ export function SiteNav({ className = "" }: { className?: string }) {
   );
 }
 
-/** Barra inferior en móvil: Inicio · Decidir · Mapa · Explorar. */
+/** Barra inferior en móvil: Inicio · Mapa · Explorar. */
 export function MobileTabBar() {
   const { lang } = useI18n();
-  const tabs: readonly NavItem[] = [
+  const tabs = [
     { to: "/", es: "Inicio", en: "Home" },
     { to: "/mi-mapa", es: "Mi mapa", en: "My map" },
     { to: "/explorar", es: "Explorar", en: "Explore" },
-  ];
+  ] as const;
   return (
     <nav
       data-mobile-tabbar
       aria-label={lang === "es" ? "Navegación rápida" : "Quick navigation"}
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border/50 bg-background/95 backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-border/50 bg-background/95 backdrop-blur-xl md:hidden"
     >
       {tabs.map((t) => (
         <Link
           key={t.to}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          to={t.to as any}
+          to={t.to}
+          search={t.to === "/mi-mapa" ? validateQid : undefined}
           className="focus-mist py-3 text-center text-micro text-muted-foreground transition-colors hover:text-foreground"
           activeProps={{ className: "text-foreground" }}
           activeOptions={{ exact: t.to === "/" }}

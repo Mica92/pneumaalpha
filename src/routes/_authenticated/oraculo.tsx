@@ -1,4 +1,3 @@
-import { requestComparison } from "@/lib/comparison-intent";
 import { SITE_URL } from "@/lib/site";
 import { classifyTheme } from "@/lib/topic-classifier";
 import { SiteNav } from "@/components/site-nav";
@@ -376,31 +375,17 @@ function OraclePage() {
                   {es ? "Profundizar" : "Go deeper"}
                 </Link>
                 <Link
-                  to="/comparar"
+                  to="/filosofos"
                   search={{
-                    ...(askedQid ? { qid: askedQid } : {}),
-                    ...(result.perspectives.length
-                      ? { seats: result.perspectives.map((p) => p.philosopher).join(",") }
-                      : {}),
-                  }}
-                  onClick={(event) => {
-                    if (
-                      !event.metaKey &&
-                      !event.ctrlKey &&
-                      !event.shiftKey &&
-                      !event.altKey &&
-                      event.button === 0
-                    ) {
-                      requestComparison(
-                        askedQid,
-                        result.perspectives.map((p) => p.philosopher).join(","),
-                      );
-                    }
-                    track("next_action", { action: "compare" });
+                    qid: askedQid,
+                    seats: result.perspectives
+                      .map((p) => p.philosopher)
+                      .slice(0, 3)
+                      .join(","),
                   }}
                   className="btn-ghost-gold focus-mist px-5 py-3 text-small"
                 >
-                  {es ? "Comparar perspectivas" : "Compare perspectives"}
+                  {es ? "Elegir filósofos" : "Choose philosophers"}
                 </Link>
                 <Link
                   to="/analisis"

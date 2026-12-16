@@ -133,26 +133,30 @@ const DEMO_LABELS: L[] = [
   { es: "4 · Una nueva pregunta", en: "4 · A new question" },
 ];
 
-const FEATURES: { to: "/explorar" | "/filosofos" | "/comparar" | "/mi-mapa"; name: L; text: L }[] = [
+const FEATURES: { to: "/explorar" | "/filosofos" | "/mi-mapa"; name: L; text: L }[] = [
   {
     to: "/explorar",
     name: { es: "Explorar ideas", en: "Explore ideas" },
-    text: { es: "Plantea una pregunta y descubre qué mente puede ayudarte a pensarla.", en: "Ask a question and find the mind that can help you think it through." },
+    text: {
+      es: "Plantea una pregunta y descubre qué mente puede ayudarte a pensarla.",
+      en: "Ask a question and find the mind that can help you think it through.",
+    },
   },
   {
     to: "/filosofos",
     name: { es: "Conversar con filósofos", en: "Talk with philosophers" },
-    text: { es: "Diálogos que empiezan breves y se profundizan cuando lo necesitas.", en: "Dialogues that start brief and go deeper when you need it." },
-  },
-  {
-    to: "/comparar",
-    name: { es: "Comparar filósofos", en: "Compare philosophers" },
-    text: { es: "Una misma pregunta, respondida en paralelo por varias tradiciones.", en: "One question, answered side by side by several traditions." },
+    text: {
+      es: "Diálogos que empiezan breves y se profundizan cuando lo necesitas.",
+      en: "Dialogues that start brief and go deeper when you need it.",
+    },
   },
   {
     to: "/mi-mapa",
     name: { es: "Mi mapa de ideas", en: "My idea map" },
-    text: { es: "Las ideas y tensiones de tus conversaciones, conectadas.", en: "The ideas and tensions from your conversations, connected." },
+    text: {
+      es: "Las ideas y tensiones de tus conversaciones, conectadas.",
+      en: "The ideas and tensions from your conversations, connected.",
+    },
   },
 ];
 
@@ -205,7 +209,10 @@ function Home() {
               ask(inquiry, "hero");
             }}
           >
-            <label htmlFor="inquiry-hero" className="block font-serif text-subtitle font-light text-foreground">
+            <label
+              htmlFor="inquiry-hero"
+              className="block font-serif text-subtitle font-light text-foreground"
+            >
               {es ? "¿Qué idea quieres explorar?" : "What idea do you want to explore?"}
             </label>
             <textarea
@@ -220,7 +227,11 @@ function Home() {
                   ask(inquiry, "hero");
                 }
               }}
-              placeholder={es ? "Escribe una pregunta, una idea o un dilema…" : "Write a question, an idea or a dilemma…"}
+              placeholder={
+                es
+                  ? "Escribe una pregunta, una idea o un dilema…"
+                  : "Write a question, an idea or a dilemma…"
+              }
               className="focus-mist mt-4 w-full resize-y rounded-md border border-border bg-background/70 px-4 py-4 text-body leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground hover:border-bronze/60"
             />
             <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -253,7 +264,9 @@ function Home() {
         {/* Demonstration */}
         <section className="mx-auto max-w-3xl px-5 pb-20 md:px-8" aria-labelledby="demo-heading">
           <div className="rounded-lg border border-border/70 bg-card/50 p-6 md:p-8">
-            <p id="demo-heading" className="label">{es ? "Así se piensa en Kionas" : "How thinking works in Kionas"}</p>
+            <p id="demo-heading" className="label">
+              {es ? "Así se piensa en Kionas" : "How thinking works in Kionas"}
+            </p>
             <p className="mt-4 border-l border-bronze/60 pl-4 font-serif text-subtitle font-light leading-snug text-foreground">
               {DEMO_QUESTION[lang]}
             </p>
@@ -271,31 +284,49 @@ function Home() {
                 <ul className="mt-3 grid gap-4">
                   {DEMO_VOICES.filter((v) => v.id in PHILOSOPHERS).map((v) => (
                     <li key={v.id}>
-                      <span className="font-serif text-body text-bronze-bright">{PHILOSOPHERS[v.id].name}</span>
-                      <p className="mt-1 text-small leading-relaxed text-foreground/90">{v.text[lang]}</p>
+                      <span className="font-serif text-body text-bronze-bright">
+                        {PHILOSOPHERS[v.id].name}
+                      </span>
+                      <p className="mt-1 text-small leading-relaxed text-foreground/90">
+                        {v.text[lang]}
+                      </p>
                     </li>
                   ))}
                   <li className="text-micro text-muted-foreground">
-                    {es ? "Paráfrasis editoriales, no citas literales." : "Editorial paraphrases, not literal quotations."}
+                    {es
+                      ? "Paráfrasis editoriales, no citas literales."
+                      : "Editorial paraphrases, not literal quotations."}
                   </li>
                 </ul>
               )}
               {step === 2 && (
-                <p className="mt-3 font-serif text-subtitle font-light leading-snug text-foreground">{DEMO_TENSION[lang]}</p>
+                <p className="mt-3 font-serif text-subtitle font-light leading-snug text-foreground">
+                  {DEMO_TENSION[lang]}
+                </p>
               )}
               {step === 3 && (
-                <p className="mt-3 font-serif text-subtitle font-light leading-snug text-bronze-bright">{DEMO_NEXT[lang]}</p>
+                <p className="mt-3 font-serif text-subtitle font-light leading-snug text-bronze-bright">
+                  {DEMO_NEXT[lang]}
+                </p>
               )}
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {step > 0 && (
-                <button type="button" onClick={() => setStep((s) => s - 1)} className="btn-ghost-gold focus-mist px-4 py-2 text-micro">
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => s - 1)}
+                  className="btn-ghost-gold focus-mist px-4 py-2 text-micro"
+                >
                   {es ? "Anterior" : "Back"}
                 </button>
               )}
               {step < last ? (
-                <button type="button" onClick={() => setStep((s) => s + 1)} className="btn-ghost-gold focus-mist px-4 py-2 text-micro">
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => s + 1)}
+                  className="btn-ghost-gold focus-mist px-4 py-2 text-micro"
+                >
                   {es ? "Siguiente" : "Next"}
                 </button>
               ) : (
@@ -314,16 +345,18 @@ function Home() {
           </div>
         </section>
 
-        {/* Four capabilities */}
+        {/* Core capabilities */}
         <section className="border-t border-border/60">
-          <ul className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:grid-cols-2 md:px-8 md:py-20 lg:grid-cols-4">
+          <ul className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-3 md:px-8 md:py-20">
             {FEATURES.map((f) => (
               <li key={f.to}>
                 <Link to={f.to} className="focus-mist group block">
                   <h2 className="font-serif text-subtitle font-light text-foreground group-hover:text-bronze-bright">
                     {f.name[lang]} <span aria-hidden="true">→</span>
                   </h2>
-                  <p className="mt-2 text-small leading-relaxed text-muted-foreground">{f.text[lang]}</p>
+                  <p className="mt-2 text-small leading-relaxed text-muted-foreground">
+                    {f.text[lang]}
+                  </p>
                 </Link>
               </li>
             ))}
