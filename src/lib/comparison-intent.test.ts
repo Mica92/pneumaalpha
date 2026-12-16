@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canCompare, createGate, requestComparison, takeComparison, validSelection } from "./comparison-intent.ts";
+import {
+  canCompare,
+  createGate,
+  requestComparison,
+  takeComparison,
+  validSelection,
+} from "./comparison-intent.ts";
 
 const question = "¿Soy libre si solo puedo elegir entre opciones injustas?";
 const valid = (id: string): id is "a" | "b" => id === "a" || id === "b";
@@ -17,7 +23,9 @@ test("navigation, absent IDs and changed selections cannot authorize generation"
 test("accepts an explicit intent once and preserves the question", async () => {
   requestComparison("id", "a,b");
   const calls: string[] = [];
-  const runRoundtableRound = async (topic: string) => { calls.push(topic); };
+  const runRoundtableRound = async (topic: string) => {
+    calls.push(topic);
+  };
   for (let i = 0; i < 3; i++) {
     if (takeComparison("id", "a,b")) await runRoundtableRound(question);
   }
@@ -37,11 +45,17 @@ test("invalid or repeated seats never auto-run", () => {
 test("double click costs one call, edits and explicit retries remain possible", async () => {
   const gate = createGate();
   const calls: string[] = [];
-  const runRoundtableRound = async (topic: string) => { calls.push(topic); };
+  const runRoundtableRound = async (topic: string) => {
+    calls.push(topic);
+  };
   const run = () => gate(() => runRoundtableRound(question));
   await Promise.all([run(), run()]);
   assert.deepEqual(calls, [question]);
-  await assert.rejects(gate(async () => { throw new Error("offline"); }));
+  await assert.rejects(
+    gate(async () => {
+      throw new Error("offline");
+    }),
+  );
   await gate(() => runRoundtableRound("¿Qué significa elegir?"));
   assert.deepEqual(calls, [question, "¿Qué significa elegir?"]);
 });

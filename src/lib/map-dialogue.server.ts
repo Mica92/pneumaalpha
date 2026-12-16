@@ -9,7 +9,11 @@ export type Answer = {
 };
 const clean = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 const short = (s: string, n = 110) => (s.length > n ? s.slice(0, n) + "…" : s);
-const local = (text: string, refs: Answer["refs"] = []): Answer => ({ text, refs, generated: false });
+const local = (text: string, refs: Answer["refs"] = []): Answer => ({
+  text,
+  refs,
+  generated: false,
+});
 export function coverageQuery(q: string) {
   return /\b(evaluar|evaluacion|evaluaciones|cobertura|por trabajar|sin evidencia|faltan?|pendientes?|assessment|assess|coverage|missing|unassessed|evaluate|pending)\b/.test(
     clean(q),
@@ -35,7 +39,9 @@ export function coverage(
     const documented = [goal, ...tests].some((e) => marks[e.id]?.evidence?.trim());
     return { goal, children, tests, documented };
   });
-  const target = inspected.find((g) => g.goal.id === req.node || g.children.some((e) => e.id === req.node));
+  const target = inspected.find(
+    (g) => g.goal.id === req.node || g.children.some((e) => e.id === req.node),
+  );
   const found =
     target ??
     inspected.find((g) => !g.tests.length && !g.documented) ??
@@ -72,7 +78,9 @@ export function coverage(
     [
       short(goal.label, 220),
       gap,
-      (es ? "Revisé los vínculos de " : "I checked links for ") + short(related?.label || title) + ".",
+      (es ? "Revisé los vínculos de " : "I checked links for ") +
+        short(related?.label || title) +
+        ".",
     ].join("\n"),
     refs,
   );
@@ -102,7 +110,9 @@ export async function respond(
   const selected = rows.find((r) => r.relation === "selected");
   if (!selected)
     return local(
-      es ? "Selecciona una idea con registros disponibles." : "Select an idea with available records.",
+      es
+        ? "Selecciona una idea con registros disponibles."
+        : "Select an idea with available records.",
     );
   if (!teacher && /cambi|evolu|antes|changed|change|earlier|over time/.test(clean(req.query))) {
     const peer = rows.find(
@@ -135,7 +145,9 @@ export async function respond(
         ? "En el segundo fragmento aparece «" +
           term +
           "». ¿Qué papel tiene esa idea en tu razonamiento actual?"
-        : "The second excerpt introduces “" + term + "”. What role does it play in your reasoning now?"
+        : "The second excerpt introduces “" +
+          term +
+          "”. What role does it play in your reasoning now?"
       : es
         ? "¿Qué mantendrías de la primera formulación y qué revisarías?"
         : "What would you keep or revise in the first formulation?";
@@ -156,7 +168,8 @@ export async function respond(
         : "Review the available sources. Which connection would you like to explore?",
       refs,
     );
-  if (!allowAI || rows.every((r) => r.kind === "root" || r.kind === "curriculum")) return fallback();
+  if (!allowAI || rows.every((r) => r.kind === "root" || r.kind === "curriculum"))
+    return fallback();
   try {
     const response = await withContext(packet, ({ evidence, maxOutputTokens, maxRetries }) =>
       generate({

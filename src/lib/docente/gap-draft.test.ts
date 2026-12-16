@@ -1,12 +1,28 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildDraft, directions, finalContent, preset, reason } from "./gap-draft.ts";
-import { auditExam, toStudentDoc, toStudentExam, type DocContent, type ExamContent } from "./model.ts";
+import {
+  auditExam,
+  toStudentDoc,
+  toStudentExam,
+  type DocContent,
+  type ExamContent,
+} from "./model.ts";
 import type { Entry } from "./course-map";
 
 const topic: Entry = { id: "a", type: "concept", label: "Libertad de expresión", parent: "o" };
-const objective: Entry = { id: "o", type: "objective", label: "Responder a una objeción", parent: "" };
-const question: Entry = { id: "q", type: "question", label: "¿Qué límites son legítimos?", parent: "a" };
+const objective: Entry = {
+  id: "o",
+  type: "objective",
+  label: "Responder a una objeción",
+  parent: "",
+};
+const question: Entry = {
+  id: "q",
+  type: "question",
+  label: "¿Qué límites son legítimos?",
+  parent: "a",
+};
 const source: Entry = { id: "s", type: "source", label: "Reglamento escolar", parent: "a" };
 const setup = preset(topic, [topic, objective, question, source], [], "Educación ciudadana", "es");
 

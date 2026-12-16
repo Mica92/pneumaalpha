@@ -16,7 +16,12 @@ import { SiteFooter } from "@/components/site-footer";
 import { GreekGlyph } from "@/components/greek-glyph";
 import { useI18n } from "@/lib/i18n";
 import { PageAtmosphere } from "@/components/page-atmosphere";
-import { claimQuestion, readQuestion, useQuestionHandoff, validateQid } from "@/lib/question-handoff";
+import {
+  claimQuestion,
+  readQuestion,
+  useQuestionHandoff,
+  validateQid,
+} from "@/lib/question-handoff";
 import { track } from "@/lib/analytics";
 import { PerspectivePicker } from "@/components/perspective-picker";
 
@@ -101,36 +106,40 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
           : [...prev, id],
     );
 
-  const run = useCallback((topic: string, seats: PhilosopherId[]) => gate(async () => {
-    if (!canCompare(topic, seats.length)) return;
-    setBusy(true);
-    setError(null);
-    setTurns([]);
-    setSynthesis(null);
-    track("compare_run", { seats: seats.length });
-    try {
-      const res = await runFn({
-        data: {
-          topic: topic.trim(),
-          seats,
-          language: lang,
-          previous: [],
-          synthesize: false,
-        },
-      });
-      setTurns(res.turns);
-      track("comparison_completed", { seats: seats.length });
-    } catch (e) {
-      console.error("[comparar] failed", e);
-      setError(
-        es
-          ? "No pudimos reunir las perspectivas. Inténtalo otra vez."
-          : "We couldn't gather the perspectives. Please try again.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }), [es, gate, lang, runFn]);
+  const run = useCallback(
+    (topic: string, seats: PhilosopherId[]) =>
+      gate(async () => {
+        if (!canCompare(topic, seats.length)) return;
+        setBusy(true);
+        setError(null);
+        setTurns([]);
+        setSynthesis(null);
+        track("compare_run", { seats: seats.length });
+        try {
+          const res = await runFn({
+            data: {
+              topic: topic.trim(),
+              seats,
+              language: lang,
+              previous: [],
+              synthesize: false,
+            },
+          });
+          setTurns(res.turns);
+          track("comparison_completed", { seats: seats.length });
+        } catch (e) {
+          console.error("[comparar] failed", e);
+          setError(
+            es
+              ? "No pudimos reunir las perspectivas. Inténtalo otra vez."
+              : "We couldn't gather the perspectives. Please try again.",
+          );
+        } finally {
+          setBusy(false);
+        }
+      }),
+    [es, gate, lang, runFn],
+  );
 
   const initialized = useRef(false);
   useEffect(() => {
@@ -141,39 +150,45 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
     setQuestion(handed ?? "");
     setMissing(!!qid && !handed);
     setSeats(picked.seats);
-    if (takeComparison(qid, raw) && handed && picked.complete &&
-        canCompare(handed, picked.seats.length) && claimQuestion(qid, "compare")) {
+    if (
+      takeComparison(qid, raw) &&
+      handed &&
+      picked.complete &&
+      canCompare(handed, picked.seats.length) &&
+      claimQuestion(qid, "compare")
+    ) {
       void run(handed, picked.seats);
     }
   }, [qid, raw, run]);
 
-  const synthesize = () => gate(async () => {
-    if (turns.length < 2 || synthBusy) return;
-    setSynthBusy(true);
-    setError(null);
-    try {
-      const res = await runFn({
-        data: {
-          topic: question.trim(),
-          seats,
-          language: lang,
-          previous: turns,
-          synthesize: true,
-        },
-      });
-      setSynthesis(res.synthesis);
-      track("synthesis_generated", { seats: seats.length });
-    } catch (e) {
-      console.error("[comparar] synthesis failed", e);
-      setError(
-        es
-          ? "No pudimos escribir la síntesis. Inténtalo otra vez."
-          : "We couldn't write the synthesis. Please try again.",
-      );
-    } finally {
-      setSynthBusy(false);
-    }
-  });
+  const synthesize = () =>
+    gate(async () => {
+      if (turns.length < 2 || synthBusy) return;
+      setSynthBusy(true);
+      setError(null);
+      try {
+        const res = await runFn({
+          data: {
+            topic: question.trim(),
+            seats,
+            language: lang,
+            previous: turns,
+            synthesize: true,
+          },
+        });
+        setSynthesis(res.synthesis);
+        track("synthesis_generated", { seats: seats.length });
+      } catch (e) {
+        console.error("[comparar] synthesis failed", e);
+        setError(
+          es
+            ? "No pudimos escribir la síntesis. Inténtalo otra vez."
+            : "We couldn't write the synthesis. Please try again.",
+        );
+      } finally {
+        setSynthBusy(false);
+      }
+    });
 
   return (
     <>
@@ -218,14 +233,32 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
               className="page-form focus-mist mt-2 w-full resize-none px-5 py-4 text-body text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
             <div className="mt-2 flex flex-wrap items-center gap-3 text-small">
-              <button type="button" className="btn-ghost-gold focus-mist" disabled={!question.trim()} onClick={copyQuestion}>
+              <button
+                type="button"
+                className="btn-ghost-gold focus-mist"
+                disabled={!question.trim()}
+                onClick={copyQuestion}
+              >
                 {es ? "Copiar pregunta" : "Copy question"}
               </button>
               <span role="status">
-                {missing ? (es ? "Pregunta no disponible. Vuelve al origen o escríbela aquí." : "Question unavailable. Go back or type it here.")
-                  : copy === "ok" ? (es ? "Pregunta copiada." : "Question copied.")
-                  : copy === "manual" ? (es ? "Texto seleccionado. Usa la opción Copiar." : "Text selected. Use Copy.")
-                  : question.trim().length > 1200 ? (es ? "Acorta la pregunta a 1200 caracteres." : "Shorten the question to 1200 characters.") : ""}
+                {missing
+                  ? es
+                    ? "Pregunta no disponible. Vuelve al origen o escríbela aquí."
+                    : "Question unavailable. Go back or type it here."
+                  : copy === "ok"
+                    ? es
+                      ? "Pregunta copiada."
+                      : "Question copied."
+                    : copy === "manual"
+                      ? es
+                        ? "Texto seleccionado. Usa la opción Copiar."
+                        : "Text selected. Use Copy."
+                      : question.trim().length > 1200
+                        ? es
+                          ? "Acorta la pregunta a 1200 caracteres."
+                          : "Shorten the question to 1200 characters."
+                        : ""}
               </span>
             </div>
           </div>
@@ -243,14 +276,24 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
               <PerspectivePicker
                 selected={seats}
                 max={MAX_COMPARE}
-                onToggle={(id) => { resetResults(); toggle(id); }}
+                onToggle={(id) => {
+                  resetResults();
+                  toggle(id);
+                }}
                 disabled={busy || synthBusy}
                 idPrefix="compare"
               />
             </div>
           </div>
 
-          <button type="button" onClick={() => { if (canRun) void run(question, seats); }} disabled={!canRun} className="btn-gold">
+          <button
+            type="button"
+            onClick={() => {
+              if (canRun) void run(question, seats);
+            }}
+            disabled={!canRun}
+            className="btn-gold"
+          >
             {es ? "Comparar" : "Compare"}
           </button>
 

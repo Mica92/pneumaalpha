@@ -41,7 +41,10 @@ test("two dated records, missing evidence and unrelated visits do not generate",
     [one, { ...two, relation: "journey" as const }],
     [one, { ...two, date: one.date }],
   ]) {
-    assert.match((await respond(req, await packet(rows), false, true, provider)).text, /Necesito dos/);
+    assert.match(
+      (await respond(req, await packet(rows), false, true, provider)).text,
+      /Necesito dos/,
+    );
   }
   assert.equal(calls, 0);
 });

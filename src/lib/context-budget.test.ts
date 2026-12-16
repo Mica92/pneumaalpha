@@ -56,7 +56,8 @@ test("user, course, role, scope, query, revision and expiry partition cached sco
   const get = createRetriever({}, () => now);
   const records = rows(1);
   const teacher: Scope = { area: "teacher", owner: "A", course: "X", permission: "approved" };
-  const run = (scope: Scope, query = req.query) => get({ ...req, query }, async () => ({ scope, records }));
+  const run = (scope: Scope, query = req.query) =>
+    get({ ...req, query }, async () => ({ scope, records }));
   for (const s of [
     personal,
     { ...personal, owner: "B" },
@@ -102,7 +103,10 @@ test("context and generation have independent budgets; retrieval never invokes t
   };
   assert.equal(await withContext(first, provider), 5);
   assert.equal(calls, 1);
-  const small = await createRetriever({ fragments: 2, contextTokens: 450, outputTokens: 90 })(req, read);
+  const small = await createRetriever({ fragments: 2, contextTokens: 450, outputTokens: 90 })(
+    req,
+    read,
+  );
   assert.equal(small.fragments.length, 2);
   assert.ok(small.estimatedTokens <= 450);
   assert.equal(small.maxOutputTokens, 90);

@@ -13,7 +13,9 @@ export function takeComparison(id: string | undefined, seats: string) {
 }
 
 export function validSelection<T extends string>(
-  raw: string, isValid: (id: string) => id is T, max: number,
+  raw: string,
+  isValid: (id: string) => id is T,
+  max: number,
 ) {
   const values = raw.split(",").map((s) => s.trim());
   const seats = [...new Set(values.filter(isValid))].slice(0, max);

@@ -12,21 +12,33 @@ const PRIMARY = [
 ] as const;
 
 const GROUPS = [
-  { es: "Programas", en: "Syllabi", items: [
-    { to: "/docente/clases/nueva", es: "Clases", en: "Classes" },
-    { to: "/docente/guias/nueva", es: "Guías", en: "Guides" },
-    { to: "/docente/mapas/nuevo", es: "Mapas", en: "Maps" },
-  ] },
-  { es: "Biblioteca", en: "Library", items: [
-    { to: "/docente/investigar", es: "Investigar", en: "Research" },
-    { to: "/docente/fuentes", es: "Fuentes", en: "Sources" },
-    { to: "/docente/banco", es: "Banco de preguntas", en: "Question bank" },
-  ] },
-  { es: "Seguimiento", en: "Insights", items: [
-    { to: "/docente/analizador", es: "Argumentos", en: "Arguments" },
-    { to: "/docente/examenes/nuevo", es: "Exámenes", en: "Exams" },
-    { to: "/docente/rubricas/nueva", es: "Rúbricas", en: "Rubrics" },
-  ] },
+  {
+    es: "Programas",
+    en: "Syllabi",
+    items: [
+      { to: "/docente/clases/nueva", es: "Clases", en: "Classes" },
+      { to: "/docente/guias/nueva", es: "Guías", en: "Guides" },
+      { to: "/docente/mapas/nuevo", es: "Mapas", en: "Maps" },
+    ],
+  },
+  {
+    es: "Biblioteca",
+    en: "Library",
+    items: [
+      { to: "/docente/investigar", es: "Investigar", en: "Research" },
+      { to: "/docente/fuentes", es: "Fuentes", en: "Sources" },
+      { to: "/docente/banco", es: "Banco de preguntas", en: "Question bank" },
+    ],
+  },
+  {
+    es: "Seguimiento",
+    en: "Insights",
+    items: [
+      { to: "/docente/analizador", es: "Argumentos", en: "Arguments" },
+      { to: "/docente/examenes/nuevo", es: "Exámenes", en: "Exams" },
+      { to: "/docente/rubricas/nueva", es: "Rúbricas", en: "Rubrics" },
+    ],
+  },
 ] as const;
 
 export function DocenteShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -41,9 +53,13 @@ export function DocenteShell({ children, wide = false }: { children: ReactNode; 
           <nav aria-label="Kionas Docente" className="mx-auto max-w-6xl px-5 md:px-8">
             <div className="flex flex-wrap items-center gap-x-4 md:gap-x-7">
               {PRIMARY.map((l) => (
-                <Link key={l.to} to={l.to} activeOptions={{ exact: true }}
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  activeOptions={{ exact: true }}
                   className="focus-mist border-b-2 border-transparent py-3 text-small text-muted-foreground hover:text-foreground"
-                  activeProps={{ className: "border-bronze text-foreground" }}>
+                  activeProps={{ className: "border-bronze text-foreground" }}
+                >
                   {tr(l.es, l.en)}
                 </Link>
               ))}
@@ -56,9 +72,12 @@ export function DocenteShell({ children, wide = false }: { children: ReactNode; 
                     <div key={group.en}>
                       <h2 className="label">{tr(group.es, group.en)}</h2>
                       {group.items.map((l) => (
-                        <Link key={l.to} to={l.to}
+                        <Link
+                          key={l.to}
+                          to={l.to}
                           className="focus-mist block py-3 text-small text-foreground hover:underline"
-                          activeProps={{ className: "underline underline-offset-4" }}>
+                          activeProps={{ className: "underline underline-offset-4" }}
+                        >
                           {tr(l.es, l.en)}
                         </Link>
                       ))}
@@ -66,11 +85,17 @@ export function DocenteShell({ children, wide = false }: { children: ReactNode; 
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-x-6 border-t border-border/50">
-                  <Link to="/docente/preferencias" className="focus-mist py-3 text-small text-foreground hover:underline">
+                  <Link
+                    to="/docente/preferencias"
+                    className="focus-mist py-3 text-small text-foreground hover:underline"
+                  >
                     {tr("Preferencias", "Preferences")}
                   </Link>
                   {access?.isAdmin && (
-                    <Link to="/docente/admin" className="focus-mist py-3 text-small text-foreground hover:underline">
+                    <Link
+                      to="/docente/admin"
+                      className="focus-mist py-3 text-small text-foreground hover:underline"
+                    >
                       {tr("Accesos", "Access")}
                     </Link>
                   )}
