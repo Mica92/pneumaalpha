@@ -12,6 +12,11 @@ import yannarasPortrait from "@/assets/portraits/yannaras.jpg.asset.json";
 import levinasPortrait from "@/assets/portraits/levinas.jpg.asset.json";
 import maimonidesPortrait from "@/assets/portraits/maimonides.jpg.asset.json";
 import aquinasPortrait from "@/assets/portraits/aquinas.jpg.asset.json";
+import husserlPortrait from "@/assets/portraits/husserl.jpg.asset.json";
+import dusselPortrait from "@/assets/portraits/dussel.jpg.asset.json";
+import blumenbergPortrait from "@/assets/portraits/blumenberg.jpg.asset.json";
+import unamunoPortrait from "@/assets/portraits/unamuno.jpg.asset.json";
+import zenkovskyPortrait from "@/assets/portraits/zenkovsky.jpg.asset.json";
 import eckhartPortrait from "@/assets/portraits/eckhart.jpg";
 import kantPortrait from "@/assets/portraits/kant.jpg";
 import hegelPortrait from "@/assets/portraits/hegel.jpg";
@@ -79,6 +84,11 @@ import type { LocalizedString } from "@/lib/philosophers";
 
 /** Cinematic archival portraits, keyed by philosopher id. */
 export const PORTRAITS: Partial<Record<PhilosopherId, string>> = {
+  husserl: husserlPortrait.url,
+  dussel: dusselPortrait.url,
+  blumenberg: blumenbergPortrait.url,
+  unamuno: unamunoPortrait.url,
+  zenkovsky: zenkovskyPortrait.url,
   plato: platoPortrait,
   confucius: confuciusPortrait,
   buddha: buddhaPortrait,
