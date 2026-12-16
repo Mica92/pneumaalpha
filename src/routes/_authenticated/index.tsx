@@ -133,7 +133,7 @@ const DEMO_LABELS: L[] = [
   { es: "4 · Una nueva pregunta", en: "4 · A new question" },
 ];
 
-const FEATURES: { to: "/explorar" | "/filosofos" | "/comparar" | "/mi-mapa"; name: L; text: L }[] = [
+const FEATURES: { to: "/explorar" | "/filosofos" | "/mi-mapa"; name: L; text: L }[] = [
   {
     to: "/explorar",
     name: { es: "Explorar ideas", en: "Explore ideas" },
@@ -143,11 +143,6 @@ const FEATURES: { to: "/explorar" | "/filosofos" | "/comparar" | "/mi-mapa"; nam
     to: "/filosofos",
     name: { es: "Conversar con filósofos", en: "Talk with philosophers" },
     text: { es: "Diálogos que empiezan breves y se profundizan cuando lo necesitas.", en: "Dialogues that start brief and go deeper when you need it." },
-  },
-  {
-    to: "/comparar",
-    name: { es: "Comparar filósofos", en: "Compare philosophers" },
-    text: { es: "Una misma pregunta, respondida en paralelo por varias tradiciones.", en: "One question, answered side by side by several traditions." },
   },
   {
     to: "/mi-mapa",
@@ -314,9 +309,9 @@ function Home() {
           </div>
         </section>
 
-        {/* Four capabilities */}
+        {/* Core capabilities */}
         <section className="border-t border-border/60">
-          <ul className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:grid-cols-2 md:px-8 md:py-20 lg:grid-cols-4">
+          <ul className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-3 md:px-8 md:py-20">
             {FEATURES.map((f) => (
               <li key={f.to}>
                 <Link to={f.to} className="focus-mist group block">

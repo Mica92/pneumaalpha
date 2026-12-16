@@ -1,3 +1,4 @@
+import { validateQid } from "@/lib/question-handoff";
 import { useEffect } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PHILOSOPHERS, PHILOSOPHER_LIST, type PhilosopherId } from "@/lib/philosophers";
@@ -12,6 +13,7 @@ import { SITE_URL } from "@/lib/site";
 import { PhilosopherReadings } from "@/components/philosopher-readings";
 
 export const Route = createFileRoute("/_authenticated/filosofos/$id")({
+  validateSearch: validateQid,
   loader: ({ params }) => {
     if (!(params.id in PHILOSOPHERS)) throw notFound();
     return { id: params.id as PhilosopherId };
@@ -43,6 +45,7 @@ export const Route = createFileRoute("/_authenticated/filosofos/$id")({
 
 function PhilosopherProfilePage() {
   const { id } = Route.useLoaderData();
+  const { qid } = Route.useSearch();
   const { lang } = useI18n();
   const es = lang === "es";
   const p = PHILOSOPHERS[id];
@@ -70,7 +73,7 @@ function PhilosopherProfilePage() {
       <main className="route-enter relative z-10">
         <div className="mx-auto max-w-6xl px-5 pt-10 md:px-8 md:pt-14">
           <Link
-            to="/filosofos"
+            to="/filosofos" search={{ qid }}
             className="focus-mist text-micro text-muted-foreground transition-colors hover:text-foreground"
           >
             ← {es ? "Todos los filósofos" : "All philosophers"}
@@ -145,7 +148,10 @@ function PhilosopherProfilePage() {
                 >
                   {es ? `Conversar con ${p.name}` : `Talk with ${p.name}`}
                 </Link>
-                <Link to="/rutas" className="btn-ghost-gold focus-mist px-5 py-3 text-small">
+                <Link to="/filosofos" search={{ seats: id, qid }} className="btn-ghost-gold focus-mist px-5 py-3 text-small">
+            {es ? "Comparar con otro filósofo" : "Compare with another philosopher"}
+          </Link>
+          <Link to="/rutas" className="btn-ghost-gold focus-mist px-5 py-3 text-small">
                   {es ? "Ver rutas filosóficas" : "See philosophical paths"}
                 </Link>
               </div>

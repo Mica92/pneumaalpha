@@ -1,3 +1,4 @@
+import { stashQuestion, validateQid } from "@/lib/question-handoff";
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -5,7 +6,7 @@ import { updateThoughtObject } from "@/lib/workspace.functions";
 import { mapIdeas } from "@/lib/atlas/map-ideas.functions";
 import { comparisons, ideaId, pairKey, type Idea } from "@/lib/atlas/idea-evidence";
 import { IdeaPanel } from "@/components/atlas/idea-panel";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { SITE_URL } from "@/lib/site";
 import { useCallback, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site-nav";
@@ -28,6 +29,7 @@ import {
 import { PageAtmosphere } from "@/components/page-atmosphere";
 
 export const Route = createFileRoute("/_authenticated/mi-mapa")({
+  validateSearch: validateQid,
   component: PersonalMapPage,
   head: () => ({
     meta: [
@@ -83,7 +85,7 @@ const COPY = {
   },
 } as const;
 
-const INSTRUMENTS: { to: string; es: string; en: string; d: { es: string; en: string } }[] = [
+const INSTRUMENTS = [
   {
     to: "/oraculo",
     es: "Espacio de reflexión",
@@ -92,8 +94,8 @@ const INSTRUMENTS: { to: string; es: string; en: string; d: { es: string; en: st
   },
   {
     to: "/comparar",
-    es: "Comparar perspectivas",
-    en: "Compare perspectives",
+    es: "Comparar filósofos",
+    en: "Compare philosophers",
     d: { es: "Dos o tres mentes, una pregunta.", en: "Two or three minds, one question." },
   },
   {
@@ -132,7 +134,7 @@ const INSTRUMENTS: { to: string; es: string; en: string; d: { es: string; en: st
     en: "Idea network",
     d: { es: "El mapa universal.", en: "The universal map." },
   },
-];
+] as const;
 
 const NO_NOTES: Idea[] = [];
 const views = [
@@ -151,6 +153,8 @@ function PersonalMapPage() {
 
 function AccountMap({ owner }: { owner: string }) {
   const { lang } = useI18n();
+  const navigate = useNavigate();
+  const { qid } = Route.useSearch();
   const { nodes: journey, isLoading, isError, retry, add, remove } = useJourney();
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -329,6 +333,15 @@ function AccountMap({ owner }: { owner: string }) {
 
   const entity = selected ? (ENTITY_BY_ID.get(selected) ?? null) : null;
   const record = selected ? byId.get(selected) : undefined;
+  const canAsk = Boolean(selected && (note || record || entity || selected === SELF_ID));
+  const compare = (question: string) => {
+    const context = question || note?.text || (!qid && !entity?.chat ? entity?.label[lang] : undefined);
+    const author = note?.philosopher ?? note?.source?.philosopher ?? entity?.chat;
+    void navigate({
+      to: "/comparar",
+      search: { qid: context ? stashQuestion(context) : qid, seats: author ?? undefined },
+    });
+  };
 
   return (
     <>
@@ -453,9 +466,10 @@ function AccountMap({ owner }: { owner: string }) {
                 onSelect={handleSelect}
                 question={
                   selected &&
-                  (note || record || selected === SELF_ID) && (
+                  canAsk && (
                     <MapQuestion
                       key={selected}
+                    compare={compare}
                       node={selected}
                       lang={lang}
                       available={(id) => viewNodes.some((n) => n.id === id) || ENTITY_BY_ID.has(id)}
@@ -579,11 +593,11 @@ function AccountMap({ owner }: { owner: string }) {
             {COPY.instrumentsSub[lang]}
           </p>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {INSTRUMENTS.map((ins) => (
+            {INSTRUMENTS.filter((ins) => !canAsk || ins.to !== "/comparar").map((ins) => (
               <li key={ins.to}>
                 <Link
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  to={ins.to as any}
+                to={ins.to}
+                search={ins.to === "/comparar" ? { qid } : undefined}
                   className="card-editorial focus-mist block h-full p-5 transition-colors hover:border-primary/50"
                 >
                   <span className="font-serif text-subtitle font-light text-foreground">

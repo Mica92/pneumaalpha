@@ -1,7 +1,9 @@
+import { validateQid } from "@/lib/question-handoff";
+import { validSelection, requestComparison } from "@/lib/comparison-intent";
 import { useEffect, useMemo, useState } from "react";
 import { SITE_URL } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PHILOSOPHERS, PHILOSOPHER_LIST, PHILOSOPHER_ALIASES, normalizePhilosopherText, type PhilosopherId } from "@/lib/philosophers";
+import { isPhilosopherId, PHILOSOPHERS, PHILOSOPHER_LIST, PHILOSOPHER_ALIASES, normalizePhilosopherText, type PhilosopherId } from "@/lib/philosophers";
 import { profileOf } from "@/lib/portraits";
 import {
   CATEGORIES,
@@ -32,6 +34,10 @@ import { PageAtmosphere } from "@/components/page-atmosphere";
 const COUNT = PHILOSOPHER_LIST.length;
 
 export const Route = createFileRoute("/_authenticated/filosofos/")({
+  validateSearch: (s: Record<string, unknown>): { qid?: string; seats?: string } => ({
+    ...validateQid(s),
+    ...(typeof s.seats === "string" ? { seats: s.seats.slice(0,120) } : {}),
+  }),
   component: PhilosophersIndex,
   head: () => ({
     meta: [
@@ -68,6 +74,11 @@ const LEVEL_IDS = Object.keys(LEVEL_LABELS) as LevelId[];
 const ERA_IDS = Object.keys(ERA_LABELS) as EraId[];
 
 function PhilosophersIndex() {
+  const { qid, seats: initial } = Route.useSearch();
+  return <Catalog key={JSON.stringify([qid,initial])} qid={qid} initial={initial} />;
+}
+
+function Catalog({qid, initial}: {qid?: string; initial?: string}) {
   const { lang } = useI18n();
   const es = lang === "es";
   const [query, setQuery] = useState("");
@@ -79,8 +90,8 @@ function PhilosophersIndex() {
   const [levels, setLevels] = useState<LevelId[]>([]);
   const [eras, setEras] = useState<EraId[]>([]);
   const [politics, setPolitics] = useState<PoliticsId[]>([]);
-  const [mode, setMode] = useState<"single" | "compare">("single");
-  const [seats, setSeats] = useState<PhilosopherId[]>([]);
+  const [mode, setMode] = useState<"single" | "compare">(initial ? "compare" : "single");
+  const [seats, setSeats] = useState<PhilosopherId[]>(() => validSelection(initial ?? "", isPhilosopherId, 3).seats);
 
   useEffect(() => {
     if (!open) return;
@@ -412,10 +423,17 @@ function PhilosophersIndex() {
                 <p className="label">
                   {seats.length}/3 {es ? "seleccionadas" : "selected"}
                 </p>
+                {seats.length === 1 && <span role="status" className="text-small text-foreground">
+                  {PHILOSOPHERS[seats[0]].name} · {es ? "Elige otro filósofo" : "Choose another philosopher"}
+                </span>}
                 {seats.length >= 2 && (
                   <Link
                     to="/comparar"
-                    search={{ seats: seats.join(",") }}
+                    search={{ qid, seats: seats.join(",") }}
+                    onClick={(e) => {
+                      if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)
+                        requestComparison(qid, seats.join(","));
+                    }}
                     className="btn-gold focus-mist inline-flex px-6 py-2.5 text-small"
                   >
                     {es
@@ -456,7 +474,7 @@ function PhilosophersIndex() {
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {results.map((id) => (
                 <li key={id}>
-                  <PhilosopherCard id={id} />
+                  <PhilosopherCard id={id} qid={qid} />
                 </li>
               ))}
             </ul>

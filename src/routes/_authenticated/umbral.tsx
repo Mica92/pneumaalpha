@@ -93,17 +93,6 @@ const FEATURES = [
     glow: "bg-mist/15",
   },
   {
-    to: "/comparar",
-    kicker: "compare.kicker",
-    title: "compare.card.title",
-    sub: "compare.card.sub",
-    cta: "compare.card.cta",
-    accent: "text-glacier-bright",
-    border: "border-glacier/35 hover:border-glacier/65",
-    rule: "bg-gradient-to-r from-transparent via-glacier/50 to-transparent",
-    glow: "bg-glacier/20",
-  },
-  {
     to: "/reporte",
     kicker: "report.kicker",
     title: "report.card.title",
@@ -164,7 +153,7 @@ function Index() {
           </p>
         </header>
 
-        {/* Herramientas — cuatro accesos con la misma estructura, distinto acento */}
+        {/* Herramientas — accesos con la misma estructura, distinto acento */}
         <section aria-labelledby="tools-heading">
           <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-border/60 pb-3">
             <h2
@@ -178,7 +167,7 @@ function Index() {
             </span>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             {FEATURES.map((f, i) => (
               <Link
                 key={f.to}

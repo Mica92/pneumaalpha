@@ -4,7 +4,7 @@ import { portraitFocus, portraitOf, profileOf } from "@/lib/portraits";
 import { centralQuestion } from "@/lib/discovery";
 import { useI18n } from "@/lib/i18n";
 
-export function PhilosopherCard({ id }: { id: PhilosopherId }) {
+export function PhilosopherCard({ id, qid }: { id: PhilosopherId; qid?: string }) {
   const { lang } = useI18n();
   const p = PHILOSOPHERS[id];
   if (!p) return null;
@@ -15,7 +15,7 @@ export function PhilosopherCard({ id }: { id: PhilosopherId }) {
   return (
     <article className="card-editorial group flex h-full flex-col overflow-hidden">
       <Link
-        to="/filosofos/$id"
+        to="/filosofos/$id" search={{ qid }}
         params={{ id }}
         className="focus-mist block"
         aria-label={`${p.name} — ${lang === "es" ? "ver perfil" : "view profile"}`}
@@ -68,7 +68,7 @@ export function PhilosopherCard({ id }: { id: PhilosopherId }) {
             {lang === "es" ? "Conversar" : "Talk"}
           </Link>
           <Link
-            to="/filosofos/$id"
+            to="/filosofos/$id" search={{ qid }}
             params={{ id }}
             className="focus-mist text-micro text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
