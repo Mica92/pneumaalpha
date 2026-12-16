@@ -96,7 +96,7 @@ export function DocenteShell({ children, wide = false }: { children: ReactNode; 
                       to="/docente/admin"
                       className="focus-mist py-3 text-small text-foreground hover:underline"
                     >
-                      {tr("Accesos", "Access")}
+                      {tr("Administrar permisos", "Manage permissions")}
                     </Link>
                   )}
                 </div>
