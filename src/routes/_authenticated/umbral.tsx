@@ -191,7 +191,9 @@ function Index() {
                   <h3 className="mt-3 font-display text-subtitle font-light tracking-tight text-foreground">
                     {t(f.title)}
                   </h3>
-                  <p className="mt-2 text-micro leading-relaxed text-muted-foreground">{t(f.sub)}</p>
+                  <p className="mt-2 text-micro leading-relaxed text-muted-foreground">
+                    {t(f.sub)}
+                  </p>
                 </div>
 
                 <span
@@ -303,9 +305,7 @@ function Index() {
 
                 <div className="relative mt-6 space-y-3">
                   {isHero && (
-                    <p className="max-w-md text-body text-foreground/75">
-                      {p.blurb[lang]}
-                    </p>
+                    <p className="max-w-md text-body text-foreground/75">{p.blurb[lang]}</p>
                   )}
                   <div className="flex items-center justify-end border-t border-border/60 pt-3">
                     <span className="font-display text-micro uppercase tracking-[0.3em] text-muted-foreground opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:text-foreground group-hover:opacity-100">

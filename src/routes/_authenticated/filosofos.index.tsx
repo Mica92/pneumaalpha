@@ -3,7 +3,14 @@ import { validSelection, requestComparison } from "@/lib/comparison-intent";
 import { useEffect, useMemo, useState } from "react";
 import { SITE_URL } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { isPhilosopherId, PHILOSOPHERS, PHILOSOPHER_LIST, PHILOSOPHER_ALIASES, normalizePhilosopherText, type PhilosopherId } from "@/lib/philosophers";
+import {
+  isPhilosopherId,
+  PHILOSOPHERS,
+  PHILOSOPHER_LIST,
+  PHILOSOPHER_ALIASES,
+  normalizePhilosopherText,
+  type PhilosopherId,
+} from "@/lib/philosophers";
 import { profileOf } from "@/lib/portraits";
 import {
   CATEGORIES,
@@ -36,7 +43,7 @@ const COUNT = PHILOSOPHER_LIST.length;
 export const Route = createFileRoute("/_authenticated/filosofos/")({
   validateSearch: (s: Record<string, unknown>): { qid?: string; seats?: string } => ({
     ...validateQid(s),
-    ...(typeof s.seats === "string" ? { seats: s.seats.slice(0,120) } : {}),
+    ...(typeof s.seats === "string" ? { seats: s.seats.slice(0, 120) } : {}),
   }),
   component: PhilosophersIndex,
   head: () => ({
@@ -75,10 +82,10 @@ const ERA_IDS = Object.keys(ERA_LABELS) as EraId[];
 
 function PhilosophersIndex() {
   const { qid, seats: initial } = Route.useSearch();
-  return <Catalog key={JSON.stringify([qid,initial])} qid={qid} initial={initial} />;
+  return <Catalog key={JSON.stringify([qid, initial])} qid={qid} initial={initial} />;
 }
 
-function Catalog({qid, initial}: {qid?: string; initial?: string}) {
+function Catalog({ qid, initial }: { qid?: string; initial?: string }) {
   const { lang } = useI18n();
   const es = lang === "es";
   const [query, setQuery] = useState("");
@@ -91,7 +98,9 @@ function Catalog({qid, initial}: {qid?: string; initial?: string}) {
   const [eras, setEras] = useState<EraId[]>([]);
   const [politics, setPolitics] = useState<PoliticsId[]>([]);
   const [mode, setMode] = useState<"single" | "compare">(initial ? "compare" : "single");
-  const [seats, setSeats] = useState<PhilosopherId[]>(() => validSelection(initial ?? "", isPhilosopherId, 3).seats);
+  const [seats, setSeats] = useState<PhilosopherId[]>(
+    () => validSelection(initial ?? "", isPhilosopherId, 3).seats,
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -140,7 +149,6 @@ function Catalog({qid, initial}: {qid?: string; initial?: string}) {
     setPolitics([]);
   };
 
-
   const results = useMemo(() => {
     const q = normalizePhilosopherText(query.trim());
     const pool =
@@ -160,18 +168,19 @@ function Catalog({qid, initial}: {qid?: string; initial?: string}) {
       const p = PHILOSOPHER_LIST.find((x) => x.id === id);
       if (!p) return false;
       const profile = profileOf(id);
-      const hay = normalizePhilosopherText([
-        p.name,
-        ...(PHILOSOPHER_ALIASES[id] ?? []),
-        p.subtitle[lang],
-        p.blurb[lang],
-        profile?.years ?? "",
-        ...(profile?.expertise ?? []).map((e) => e[lang]),
-        ...(facet?.families ?? []).map((f) => FAMILY_LABELS[f][lang]),
-        ...(facet?.movements ?? []).map((m) => MOVEMENT_LABELS[m][lang]),
-        pol ? POLITICS_LABELS[pol][lang] : "",
-      ]
-        .join(" "));
+      const hay = normalizePhilosopherText(
+        [
+          p.name,
+          ...(PHILOSOPHER_ALIASES[id] ?? []),
+          p.subtitle[lang],
+          p.blurb[lang],
+          profile?.years ?? "",
+          ...(profile?.expertise ?? []).map((e) => e[lang]),
+          ...(facet?.families ?? []).map((f) => FAMILY_LABELS[f][lang]),
+          ...(facet?.movements ?? []).map((m) => MOVEMENT_LABELS[m][lang]),
+          pol ? POLITICS_LABELS[pol][lang] : "",
+        ].join(" "),
+      );
       return hay.includes(q);
     });
 
@@ -212,9 +221,7 @@ function Catalog({qid, initial}: {qid?: string; initial?: string}) {
         <div className="relative mx-auto min-h-80 max-w-6xl px-5 pt-20 md:px-8 md:pt-28">
           <p className="label">{es ? "Las mentes" : "The minds"}</p>
           <h1 className="mt-3 max-w-3xl font-serif text-title font-light text-foreground">
-            {es
-              ? `${COUNT} maneras de pensar tu vida`
-              : `${COUNT} ways to think your life`}
+            {es ? `${COUNT} maneras de pensar tu vida` : `${COUNT} ways to think your life`}
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
             {es
@@ -234,7 +241,7 @@ function Catalog({qid, initial}: {qid?: string; initial?: string}) {
                 placeholder={
                   es ? "Buscar: libertad, muerte, poder…" : "Search: freedom, death, power…"
                 }
-                 className="page-form focus-mist w-full max-w-md px-4 py-3 text-small text-foreground placeholder:text-muted-foreground"
+                className="page-form focus-mist w-full max-w-md px-4 py-3 text-small text-foreground placeholder:text-muted-foreground"
               />
 
               <div
@@ -249,7 +256,9 @@ function Catalog({qid, initial}: {qid?: string; initial?: string}) {
                     onClick={() => setMode(m)}
                     aria-pressed={mode === m}
                     className={`focus-mist rounded-full px-3.5 py-1.5 text-micro transition-colors ${
-                      mode === m ? "bg-bronze/15 text-foreground" : "text-muted-foreground hover:text-foreground"
+                      mode === m
+                        ? "bg-bronze/15 text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {m === "single"
@@ -367,7 +376,16 @@ function Catalog({qid, initial}: {qid?: string; initial?: string}) {
                     </FilterChip>
                   ))}
                 </FilterGroup>
-                {movements.map((m) => MOVEMENT_DESCRIPTIONS[m] ? <p key={`scope-${m}`} className="text-micro leading-relaxed text-muted-foreground">{MOVEMENT_DESCRIPTIONS[m]?.[lang]}</p> : null)}
+                {movements.map((m) =>
+                  MOVEMENT_DESCRIPTIONS[m] ? (
+                    <p
+                      key={`scope-${m}`}
+                      className="text-micro leading-relaxed text-muted-foreground"
+                    >
+                      {MOVEMENT_DESCRIPTIONS[m]?.[lang]}
+                    </p>
+                  ) : null,
+                )}
 
                 <FilterGroup label={es ? "Época" : "Era"}>
                   {ERA_IDS.map((e) => (
@@ -423,9 +441,12 @@ function Catalog({qid, initial}: {qid?: string; initial?: string}) {
                 <p className="label">
                   {seats.length}/3 {es ? "seleccionadas" : "selected"}
                 </p>
-                {seats.length === 1 && <span role="status" className="text-small text-foreground">
-                  {PHILOSOPHERS[seats[0]].name} · {es ? "Elige otro filósofo" : "Choose another philosopher"}
-                </span>}
+                {seats.length === 1 && (
+                  <span role="status" className="text-small text-foreground">
+                    {PHILOSOPHERS[seats[0]].name} ·{" "}
+                    {es ? "Elige otro filósofo" : "Choose another philosopher"}
+                  </span>
+                )}
                 {seats.length >= 2 && (
                   <Link
                     to="/comparar"
@@ -503,8 +524,6 @@ function FilterGroup({
     </div>
   );
 }
-
-
 
 function FilterChip({
   active,

@@ -335,7 +335,8 @@ function AccountMap({ owner }: { owner: string }) {
   const record = selected ? byId.get(selected) : undefined;
   const canAsk = Boolean(selected && (note || record || entity || selected === SELF_ID));
   const compare = (question: string) => {
-    const context = question || note?.text || (!qid && !entity?.chat ? entity?.label[lang] : undefined);
+    const context =
+      question || note?.text || (!qid && !entity?.chat ? entity?.label[lang] : undefined);
     const author = note?.philosopher ?? note?.source?.philosopher ?? entity?.chat;
     void navigate({
       to: "/comparar",
@@ -469,7 +470,7 @@ function AccountMap({ owner }: { owner: string }) {
                   canAsk && (
                     <MapQuestion
                       key={selected}
-                    compare={compare}
+                      compare={compare}
                       node={selected}
                       lang={lang}
                       available={(id) => viewNodes.some((n) => n.id === id) || ENTITY_BY_ID.has(id)}
@@ -596,8 +597,8 @@ function AccountMap({ owner }: { owner: string }) {
             {INSTRUMENTS.filter((ins) => !canAsk || ins.to !== "/comparar").map((ins) => (
               <li key={ins.to}>
                 <Link
-                to={ins.to}
-                search={ins.to === "/comparar" ? { qid } : undefined}
+                  to={ins.to}
+                  search={ins.to === "/comparar" ? { qid } : undefined}
                   className="card-editorial focus-mist block h-full p-5 transition-colors hover:border-primary/50"
                 >
                   <span className="font-serif text-subtitle font-light text-foreground">
