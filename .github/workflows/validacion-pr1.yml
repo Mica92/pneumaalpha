@@ -1,0 +1,50 @@
+name: Validar Kionas PR 1
+on:
+  push:
+    branches: [kionas/validacion-pr1-ad92c7f]
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [6595630557c5cd2b01c7b6d1258471531bf1b9c5, ad92c7fba0ed64ee00d41401f210f8aeb64a22a1]
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: synthetic
+      SUPABASE_URL: http://127.0.0.1:54321
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Instalar
+        run: |
+          mv .env "$RUNNER_TEMP/excluded.env"
+          bun install --frozen-lockfile --ignore-scripts
+      - name: Pruebas
+        run: |
+          bun test ./src > "$RUNNER_TEMP/tests.log" 2>&1 || { tail -30 "$RUNNER_TEMP/tests.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/tests.log"
+      - name: Tipos
+        if: always()
+        run: |
+          node node_modules/typescript/bin/tsc --noEmit --pretty false > "$RUNNER_TEMP/types.log" 2>&1 || { wc -l "$RUNNER_TEMP/types.log"; head -100 "$RUNNER_TEMP/types.log" | cut -c1-260; exit 1; }
+      - name: Compilar
+        if: always()
+        run: |
+          bun run build > "$RUNNER_TEMP/build.log" 2>&1 || { tail -40 "$RUNNER_TEMP/build.log" | cut -c1-350; exit 1; }
+          tail -5 "$RUNNER_TEMP/build.log"
+      - name: Lint
+        if: always()
+        run: |
+          bun run lint --format json --output-file "$RUNNER_TEMP/lint.json" && exit 0
+          node -e 'let f=require(process.env.RUNNER_TEMP+"/lint.json");let e=f.flatMap(a=>a.messages.filter(m=>m.severity===2).map(m=>[a.filePath.replace(process.cwd(),""),m.ruleId,m.line]));console.log(e.length,"errores",e.filter(m=>m[1]!=="prettier/prettier").slice(0,70))'
+          exit 1
