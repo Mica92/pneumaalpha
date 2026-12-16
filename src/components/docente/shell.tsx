@@ -4,20 +4,41 @@ import { SiteNav } from "@/components/site-nav";
 import { useDocenteAccess, useTr } from "@/lib/docente/use-docente";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
-  { to: "/docente", es: "Panel", en: "Desk", exact: true },
-  { to: "/docente/investigar", es: "Investigar", en: "Research", also: "/docente/fuentes" },
+const PRIMARY = [
+  { to: "/docente", es: "Inicio", en: "Home" },
   { to: "/docente/programas/nuevo", es: "Programas", en: "Syllabi" },
-  { to: "/docente/guias/nueva", es: "Guías", en: "Guides" },
-  { to: "/docente/examenes/nuevo", es: "Exámenes", en: "Exams" },
-  { to: "/docente/mapas/nuevo", es: "Mapas", en: "Maps" },
-  { to: "/docente/clases/nueva", es: "Clases", en: "Classes" },
-  { to: "/docente/rubricas/nueva", es: "Rúbricas", en: "Rubrics" },
-  { to: "/docente/analizador", es: "Argumentos", en: "Arguments" },
   { to: "/docente/biblioteca", es: "Biblioteca", en: "Library" },
-  { to: "/docente/banco", es: "Banco", en: "Bank" },
-  { to: "/docente/insights", es: "Métricas", en: "Insights" },
-  { to: "/docente/preferencias", es: "Preferencias", en: "Preferences" },
+  { to: "/docente/insights", es: "Seguimiento", en: "Insights" },
+] as const;
+
+const GROUPS = [
+  {
+    es: "Programas",
+    en: "Syllabi",
+    items: [
+      { to: "/docente/clases/nueva", es: "Clases", en: "Classes" },
+      { to: "/docente/guias/nueva", es: "Guías", en: "Guides" },
+      { to: "/docente/mapas/nuevo", es: "Mapas", en: "Maps" },
+    ],
+  },
+  {
+    es: "Biblioteca",
+    en: "Library",
+    items: [
+      { to: "/docente/investigar", es: "Investigar", en: "Research" },
+      { to: "/docente/fuentes", es: "Fuentes", en: "Sources" },
+      { to: "/docente/banco", es: "Banco de preguntas", en: "Question bank" },
+    ],
+  },
+  {
+    es: "Seguimiento",
+    en: "Insights",
+    items: [
+      { to: "/docente/analizador", es: "Argumentos", en: "Arguments" },
+      { to: "/docente/examenes/nuevo", es: "Exámenes", en: "Exams" },
+      { to: "/docente/rubricas/nueva", es: "Rúbricas", en: "Rubrics" },
+    ],
+  },
 ] as const;
 
 export function DocenteShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
@@ -29,36 +50,58 @@ export function DocenteShell({ children, wide = false }: { children: ReactNode; 
       <SiteNav className="print:hidden" />
       <div className="docente relative z-10 print:hidden">
         <div className="border-b border-border/50 bg-background/80 backdrop-blur">
-          <nav
-            aria-label={tr("Kionas Docente", "Kionas Docente")}
-            className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-5 md:px-8"
-          >
-            <span className="mr-4 hidden shrink-0 font-serif text-lg text-foreground sm:inline">
-              Docente
-            </span>
-            {LINKS.map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                activeOptions={{ exact: "exact" in l ? l.exact : false }}
-                className={cn(
-                  "focus-mist shrink-0 border-b-2 border-transparent px-3 py-3 text-small text-muted-foreground transition-colors hover:text-foreground",
-                  "also" in l && path.startsWith(l.also) && "border-bronze text-foreground",
-                )}
-                activeProps={{ className: "border-bronze text-foreground" }}
-              >
-                {tr(l.es, l.en)}
-              </Link>
-            ))}
-            {access?.isAdmin && (
-              <Link
-                to="/docente/admin"
-                className="focus-mist ml-auto shrink-0 px-3 py-3 text-small text-muted-foreground hover:text-foreground"
-                activeProps={{ className: "text-foreground" }}
-              >
-                {tr("Accesos", "Access")}
-              </Link>
-            )}
+          <nav aria-label="Kionas Docente" className="mx-auto max-w-6xl px-5 md:px-8">
+            <div className="flex flex-wrap items-center gap-x-4 md:gap-x-7">
+              {PRIMARY.map((l) => (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  activeOptions={{ exact: true }}
+                  className="focus-mist border-b-2 border-transparent py-3 text-small text-muted-foreground hover:text-foreground"
+                  activeProps={{ className: "border-bronze text-foreground" }}
+                >
+                  {tr(l.es, l.en)}
+                </Link>
+              ))}
+              <details key={path} className="w-full border-t border-border/50">
+                <summary className="focus-mist w-fit cursor-pointer py-3 text-small text-foreground">
+                  {tr("Herramientas y preferencias", "Tools and preferences")}
+                </summary>
+                <div className="grid gap-4 pb-4 sm:grid-cols-3">
+                  {GROUPS.map((group) => (
+                    <div key={group.en}>
+                      <h2 className="label">{tr(group.es, group.en)}</h2>
+                      {group.items.map((l) => (
+                        <Link
+                          key={l.to}
+                          to={l.to}
+                          className="focus-mist block py-3 text-small text-foreground hover:underline"
+                          activeProps={{ className: "underline underline-offset-4" }}
+                        >
+                          {tr(l.es, l.en)}
+                        </Link>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-x-6 border-t border-border/50">
+                  <Link
+                    to="/docente/preferencias"
+                    className="focus-mist py-3 text-small text-foreground hover:underline"
+                  >
+                    {tr("Preferencias", "Preferences")}
+                  </Link>
+                  {access?.isAdmin && (
+                    <Link
+                      to="/docente/admin"
+                      className="focus-mist py-3 text-small text-foreground hover:underline"
+                    >
+                      {tr("Accesos", "Access")}
+                    </Link>
+                  )}
+                </div>
+              </details>
+            </div>
           </nav>
         </div>
       </div>

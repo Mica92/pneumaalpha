@@ -1,3 +1,6 @@
+import { createTransfer } from "@/lib/docente/transfer.functions";
+import { CourseMapSection } from "@/components/docente/course-map";
+import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -29,13 +32,28 @@ import { CREATE_ROUTE, conversionsFor } from "@/lib/docente/conversions";
 import { RelatedMaterials } from "@/components/docente/related-materials";
 import { CollectionsPanel } from "@/components/docente/collections";
 import { CurriculumCheck, QualityPanel } from "@/components/docente/quality-panel";
-import { FavoriteButton, TagEditor, WorkTimeLabel, usePreferences, useWorkTimer } from "@/components/docente/stage-e";
+import {
+  FavoriteButton,
+  TagEditor,
+  WorkTimeLabel,
+  usePreferences,
+  useWorkTimer,
+} from "@/components/docente/stage-e";
 import { headerFromPreferences } from "@/lib/docente/insights";
 import { adaptMapToDiscipline } from "@/lib/docente/docente-ai.functions";
 import { setArchived } from "@/lib/docente/library.functions";
 import { materialToMarkdown, type Variant } from "@/lib/docente/markdown";
 import { MAP_H, MAP_W, mapToSvg } from "@/lib/docente/map-svg";
-import { asDoc, asExam, asMap, auditExam, makeVariantB, type DocContent, type ExamContent, type MapContent } from "@/lib/docente/model";
+import {
+  asDoc,
+  asExam,
+  asMap,
+  auditExam,
+  makeVariantB,
+  type DocContent,
+  type ExamContent,
+  type MapContent,
+} from "@/lib/docente/model";
 import { errorText, useAutosave, useTr } from "@/lib/docente/use-docente";
 import { formatDate } from "@/components/docente/material-list";
 import { useI18n } from "@/lib/i18n";
@@ -45,7 +63,10 @@ export const Route = createFileRoute("/_authenticated/docente/material/$id")({
   head: () => ({
     meta: [
       { title: "Material — Kionas Docente" },
-      { name: "description", content: "Edita, revisa y exporta tu material académico en Kionas Docente." },
+      {
+        name: "description",
+        content: "Edita, revisa y exporta tu material académico en Kionas Docente.",
+      },
       { property: "og:title", content: "Material — Kionas Docente" },
       { property: "og:description", content: "Editor de materiales académicos de Kionas Docente." },
       { property: "og:type", content: "website" },
@@ -58,31 +79,39 @@ export const Route = createFileRoute("/_authenticated/docente/material/$id")({
 
 function MaterialPage() {
   const { id } = Route.useParams();
+  const { user } = useAuth();
   const tr = useTr();
   const { lang } = useI18n();
   const fetchMaterial = useServerFn(getMaterial);
   const q = useQuery({
-    queryKey: ["docente-material", id],
+    queryKey: ["docente-material", id, user?.id],
+    enabled: !!user,
     queryFn: () => fetchMaterial({ data: { id } }) as Promise<Material>,
     staleTime: Infinity,
+    gcTime: 0,
     refetchOnWindowFocus: false,
   });
-  if (q.isLoading)
+  if (!user || q.isLoading)
     return (
       <DocenteShell>
-        <p role="status" className="text-small text-muted-foreground">{tr("Abriendo material…", "Opening material…")}</p>
+        <p role="status" className="text-small text-muted-foreground">
+          {tr("Abriendo material…", "Opening material…")}
+        </p>
       </DocenteShell>
     );
   if (q.error || !q.data)
     return (
       <DocenteShell>
         <p className="text-body text-foreground">{errorText(q.error, lang)}</p>
-        <Link to="/docente/biblioteca" className="btn-ghost-gold focus-mist mt-4 inline-block px-4 py-2 text-small">
+        <Link
+          to="/docente/biblioteca"
+          className="btn-ghost-gold focus-mist mt-4 inline-block px-4 py-2 text-small"
+        >
           {tr("Volver a la biblioteca", "Back to library")}
         </Link>
       </DocenteShell>
     );
-  return <Workspace key={q.data.id + q.dataUpdatedAt} material={q.data} />;
+  return <Workspace key={user.id + q.data.id + q.dataUpdatedAt} material={q.data} />;
 }
 
 type View = "edit" | "teacher" | "student";
@@ -91,16 +120,24 @@ function Workspace({ material }: { material: Material }) {
   const tr = useTr();
   const { lang } = useI18n();
   const navigate = useNavigate();
+  const makeTransfer = useServerFn(createTransfer);
   const qc = useQueryClient();
   const kind = material.kind;
   const initialContent = useMemo<Record<string, unknown>>(() => {
     if (kind === "exam") return asExam(material.content);
     if (kind === "map") return asMap(material.content);
     if (kind === "research") return asResearch(material.content);
-    if (kind === "rubric") return asCritical(material.content, material.language) as unknown as Record<string, unknown>;
+    if (kind === "rubric")
+      return asCritical(material.content, material.language) as unknown as Record<string, unknown>;
+    if (kind === "curriculum") {
+      return { ...asDoc(material.content), courseMap: material.content.courseMap ?? null };
+    }
     return asDoc(material.content);
   }, [kind, material.content]);
-  const auto = useAutosave<Record<string, unknown>>(material.id, { title: material.title, content: initialContent });
+  const auto = useAutosave<Record<string, unknown>>(material.id, {
+    title: material.title,
+    content: initialContent,
+  });
   const [view, setView] = useState<View>("edit");
   const [size, setSize] = useState<"A4" | "LETTER">(lang === "en" ? "LETTER" : "A4");
   const [review, setReview] = useState(material.review_status);
@@ -132,7 +169,8 @@ function Workspace({ material }: { material: Material }) {
   };
   const exam = kind === "exam" ? (auto.content as unknown as ExamContent) : null;
   // Maps print once; research is teacher-only preparation and has no student version.
-  const variants: Variant[] = kind === "map" || kind === "research" ? ["teacher"] : ["teacher", "student"];
+  const variants: Variant[] =
+    kind === "map" || kind === "research" ? ["teacher"] : ["teacher", "student"];
 
   async function run(label: string, fn: () => Promise<void>) {
     setBusy(label);
@@ -186,7 +224,12 @@ function Workspace({ material }: { material: Material }) {
     await run(`${format}-${variant}`, async () => {
       const ex = await import("@/lib/docente/export");
       const md = materialToMarkdown(meta, auto.content, variant);
-      const suffix = kind === "map" ? "mapa" : variant === "student" ? tr("estudiante", "student") : tr("docente", "teacher");
+      const suffix =
+        kind === "map"
+          ? "mapa"
+          : variant === "student"
+            ? tr("estudiante", "student")
+            : tr("docente", "teacher");
       let blob: Blob;
       if (kind === "map") {
         const svg = mapToSvg(auto.content as unknown as MapContent, material.language);
@@ -227,7 +270,14 @@ function Workspace({ material }: { material: Material }) {
   }
 
   async function remove() {
-    if (!window.confirm(tr("¿Eliminar este material de forma permanente? Se borrarán también sus versiones.", "Delete this material permanently? Its versions will be deleted too.")))
+    if (
+      !window.confirm(
+        tr(
+          "¿Eliminar este material de forma permanente? Se borrarán también sus versiones.",
+          "Delete this material permanently? Its versions will be deleted too.",
+        ),
+      )
+    )
       return;
     await run("delete", async () => {
       await del({ data: { id: material.id } });
@@ -237,7 +287,11 @@ function Workspace({ material }: { material: Material }) {
   }
 
   async function saveSnapshot() {
-    const note = window.prompt(tr("Nombre de esta versión (opcional)", "Name for this version (optional)"), "") ?? null;
+    const note =
+      window.prompt(
+        tr("Nombre de esta versión (opcional)", "Name for this version (optional)"),
+        "",
+      ) ?? null;
     if (note === null) return;
     await run("snap", async () => {
       await auto.flush();
@@ -277,7 +331,11 @@ function Workspace({ material }: { material: Material }) {
           <TagEditor id={material.id} initial={material.tags ?? []} />
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-2 border-y border-border/60 py-3">
-          <div className="flex overflow-hidden rounded border border-border" role="tablist" aria-label={tr("Vista", "View")}>
+          <div
+            className="flex overflow-hidden rounded border border-border"
+            role="tablist"
+            aria-label={tr("Vista", "View")}
+          >
             {(["edit", ...variants] as View[]).map((v) => (
               <button
                 key={v}
@@ -285,31 +343,73 @@ function Workspace({ material }: { material: Material }) {
                 role="tab"
                 aria-selected={view === v}
                 onClick={() => setView(v)}
-                className={cn("focus-mist px-3 py-1.5 text-micro", view === v ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
+                className={cn(
+                  "focus-mist px-3 py-1.5 text-micro",
+                  view === v
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
               >
-                {v === "edit" ? tr("Editar", "Edit") : v === "teacher" ? (kind === "map" || kind === "research" ? tr("Vista de impresión", "Print view") : tr("Versión docente", "Teacher version")) : tr("Versión estudiante", "Student version")}
+                {v === "edit"
+                  ? tr("Editar", "Edit")
+                  : v === "teacher"
+                    ? kind === "map" || kind === "research"
+                      ? tr("Vista de impresión", "Print view")
+                      : tr("Versión docente", "Teacher version")
+                    : tr("Versión estudiante", "Student version")}
               </button>
             ))}
           </div>
-          <select aria-label={tr("Tamaño de página", "Page size")} value={size} onChange={(e) => setSize(e.target.value as "A4" | "LETTER")} className={cn(inputCls, "w-auto py-1.5 text-micro")}>
+          <select
+            aria-label={tr("Tamaño de página", "Page size")}
+            value={size}
+            onChange={(e) => setSize(e.target.value as "A4" | "LETTER")}
+            className={cn(inputCls, "w-auto py-1.5 text-micro")}
+          >
             <option value="A4">A4</option>
             <option value="LETTER">{tr("Carta", "Letter")}</option>
           </select>
           <details className="relative">
-            <summary className={cn(btn, "list-none cursor-pointer")}>{tr("Exportar", "Export")} ▾</summary>
+            <summary className={cn(btn, "list-none cursor-pointer")}>
+              {tr("Exportar", "Export")} ▾
+            </summary>
             <div className="absolute z-20 mt-1 w-64 rounded-md border border-border bg-popover p-2 shadow-lg">
               {kind === "map" ? (
                 <>
-                  <ExportItem label={tr("Imagen PNG", "PNG image")} busy={busy === "png-teacher"} onClick={() => exportAs("png", "teacher")} />
-                  <ExportItem label={tr("Vector SVG", "SVG vector")} busy={busy === "svg-teacher"} onClick={() => exportAs("svg", "teacher")} />
-                  <ExportItem label="PDF" busy={busy === "pdf-teacher"} onClick={() => exportAs("pdf", "teacher")} />
+                  <ExportItem
+                    label={tr("Imagen PNG", "PNG image")}
+                    busy={busy === "png-teacher"}
+                    onClick={() => exportAs("png", "teacher")}
+                  />
+                  <ExportItem
+                    label={tr("Vector SVG", "SVG vector")}
+                    busy={busy === "svg-teacher"}
+                    onClick={() => exportAs("svg", "teacher")}
+                  />
+                  <ExportItem
+                    label="PDF"
+                    busy={busy === "pdf-teacher"}
+                    onClick={() => exportAs("pdf", "teacher")}
+                  />
                 </>
               ) : (
                 variants.map((v) => (
                   <div key={v} className="py-1">
-                    <p className="px-2 pb-1 text-micro text-muted-foreground">{v === "teacher" ? tr("Versión docente", "Teacher version") : tr("Versión estudiante", "Student version")}</p>
-                    <ExportItem label="PDF" busy={busy === `pdf-${v}`} onClick={() => exportAs("pdf", v)} />
-                    <ExportItem label={tr("Word (DOCX)", "Word (DOCX)")} busy={busy === `docx-${v}`} onClick={() => exportAs("docx", v)} />
+                    <p className="px-2 pb-1 text-micro text-muted-foreground">
+                      {v === "teacher"
+                        ? tr("Versión docente", "Teacher version")
+                        : tr("Versión estudiante", "Student version")}
+                    </p>
+                    <ExportItem
+                      label="PDF"
+                      busy={busy === `pdf-${v}`}
+                      onClick={() => exportAs("pdf", v)}
+                    />
+                    <ExportItem
+                      label={tr("Word (DOCX)", "Word (DOCX)")}
+                      busy={busy === `docx-${v}`}
+                      onClick={() => exportAs("docx", v)}
+                    />
                   </div>
                 ))
               )}
@@ -323,10 +423,23 @@ function Workspace({ material }: { material: Material }) {
               />
             </div>
           </details>
-          <button type="button" onClick={toggleReview} disabled={busy === "review"} className={btn} aria-pressed={review === "reviewed"}>
-            {review === "reviewed" ? tr("✓ Revisado por mí", "✓ Reviewed by me") : tr("Marcar como revisado", "Mark as reviewed")}
+          <button
+            type="button"
+            onClick={toggleReview}
+            disabled={busy === "review"}
+            className={btn}
+            aria-pressed={review === "reviewed"}
+          >
+            {review === "reviewed"
+              ? tr("✓ Revisado por mí", "✓ Reviewed by me")
+              : tr("Marcar como revisado", "Mark as reviewed")}
           </button>
-          <button type="button" onClick={() => setShowQuality((v) => !v)} className={btn} aria-expanded={showQuality}>
+          <button
+            type="button"
+            onClick={() => setShowQuality((v) => !v)}
+            className={btn}
+            aria-expanded={showQuality}
+          >
             {tr("Revisión académica", "Academic review")}
           </button>
           {kind === "class" && (
@@ -335,27 +448,73 @@ function Workspace({ material }: { material: Material }) {
             </button>
           )}
           {kind === "exam" && (
-            <button type="button" onClick={() => duplicate(true)} disabled={busy === "variant"} className={btn}>
+            <button
+              type="button"
+              onClick={() => duplicate(true)}
+              disabled={busy === "variant"}
+              className={btn}
+            >
               {tr("Crear versión B", "Create version B")}
             </button>
           )}
           <details className="relative">
             <summary className={cn(btn, "list-none cursor-pointer")}>{tr("Más", "More")} ▾</summary>
             <div className="absolute z-20 mt-1 w-64 rounded-md border border-border bg-popover p-2 shadow-lg">
-              <p className="label px-2 pb-1 pt-1 text-micro text-muted-foreground">{tr("Convertir en…", "Convert into…")}</p>
+              <p className="label px-2 pb-1 pt-1 text-micro text-muted-foreground">
+                {tr("Convertir en…", "Convert into…")}
+              </p>
               {conversionsFor(kind).map((c) => (
-                <DeriveLink key={c.id} to={CREATE_ROUTE[c.to]} from={material.id} conv={c.id} label={c.label[lang]} />
+                <DeriveLink
+                  key={c.id}
+                  to={CREATE_ROUTE[c.to]}
+                  from={material.id}
+                  conv={c.id}
+                  label={c.label[lang]}
+                />
               ))}
               {kind === "map" && (
-                <ExportItem label={tr("Enfoque disciplinar…", "Discipline focus…")} busy={busy === "discipline"} onClick={disciplineFocus} />
+                <ExportItem
+                  label={tr("Enfoque disciplinar…", "Discipline focus…")}
+                  busy={busy === "discipline"}
+                  onClick={disciplineFocus}
+                />
               )}
               <div className="my-1 border-t border-border" />
-              <ExportItem label={tr("Colecciones", "Collections")} busy={false} onClick={() => setShowCollections((s) => !s)} />
-              <ExportItem label={archivedAt ? tr("Restaurar del archivo", "Restore from archive") : tr("Archivar", "Archive")} busy={busy === "archive"} onClick={toggleArchive} />
-              <ExportItem label={tr("Duplicar", "Duplicate")} busy={busy === "dup"} onClick={() => duplicate(false)} />
-              <ExportItem label={tr("Guardar versión", "Save version")} busy={busy === "snap"} onClick={saveSnapshot} />
-              <ExportItem label={tr("Historial de versiones", "Version history")} busy={false} onClick={() => setShowVersions((s) => !s)} />
-              <ExportItem label={tr("Eliminar", "Delete")} busy={busy === "delete"} onClick={remove} danger />
+              <ExportItem
+                label={tr("Colecciones", "Collections")}
+                busy={false}
+                onClick={() => setShowCollections((s) => !s)}
+              />
+              <ExportItem
+                label={
+                  archivedAt
+                    ? tr("Restaurar del archivo", "Restore from archive")
+                    : tr("Archivar", "Archive")
+                }
+                busy={busy === "archive"}
+                onClick={toggleArchive}
+              />
+              <ExportItem
+                label={tr("Duplicar", "Duplicate")}
+                busy={busy === "dup"}
+                onClick={() => duplicate(false)}
+              />
+              <ExportItem
+                label={tr("Guardar versión", "Save version")}
+                busy={busy === "snap"}
+                onClick={saveSnapshot}
+              />
+              <ExportItem
+                label={tr("Historial de versiones", "Version history")}
+                busy={false}
+                onClick={() => setShowVersions((s) => !s)}
+              />
+              <ExportItem
+                label={tr("Eliminar", "Delete")}
+                busy={busy === "delete"}
+                onClick={remove}
+                danger
+              />
             </div>
           </details>
         </div>
@@ -371,12 +530,27 @@ function Workspace({ material }: { material: Material }) {
         )}
         {archivedAt && (
           <p className="mt-3 text-small text-muted-foreground">
-            {tr("Material archivado: no aparece en el panel ni en la biblioteca principal.", "Archived material: hidden from the desk and the main library.")}{" "}
-            <button type="button" onClick={toggleArchive} className="focus-mist underline hover:text-foreground">{tr("Restaurar", "Restore")}</button>
+            {tr(
+              "Material archivado: no aparece en el panel ni en la biblioteca principal.",
+              "Archived material: hidden from the desk and the main library.",
+            )}{" "}
+            <button
+              type="button"
+              onClick={toggleArchive}
+              className="focus-mist underline hover:text-foreground"
+            >
+              {tr("Restaurar", "Restore")}
+            </button>
           </p>
         )}
         {showCollections && <CollectionsPanel materialId={material.id} />}
-        {showQuality && <QualityPanel materialId={material.id} onClose={() => setShowQuality(false)} beforeReview={auto.flush} />}
+        {showQuality && (
+          <QualityPanel
+            materialId={material.id}
+            onClose={() => setShowQuality(false)}
+            beforeReview={auto.flush}
+          />
+        )}
         {showVersions && (
           <VersionsPanel
             materialId={material.id}
@@ -388,6 +562,31 @@ function Workspace({ material }: { material: Material }) {
         )}
       </div>
 
+      {kind === "class" && view === "edit" && !archivedAt && (
+        <div className="mt-5 print:hidden">
+          <button
+            type="button"
+            className="btn-ghost-gold focus-mist px-4 py-2 text-small"
+            disabled={!!busy || auto.state !== "saved"}
+            onClick={() =>
+              void run("transfer", async () => {
+                const { id } = await makeTransfer({ data: { id: material.id } });
+                await qc.invalidateQueries({ queryKey: ["docente-materials"] });
+                await qc.invalidateQueries({ queryKey: ["docente-related", material.id] });
+                await navigate({ to: "/docente/material/$id", params: { id } });
+              })
+            }
+          >
+            {tr("Crear rúbrica de transferencia", "Create transfer rubric")}
+          </button>
+          <p className="mt-2 text-small text-muted-foreground">
+            {tr(
+              "Se guardará una rúbrica nueva con dos casos editables. Revisa su relación con el objetivo de la clase.",
+              "A new rubric with two editable cases will be saved. Check how they fit the class objective.",
+            )}
+          </p>
+        </div>
+      )}
       <RelatedMaterials material={material} />
 
       <div className="mt-8">
@@ -395,55 +594,122 @@ function Workspace({ material }: { material: Material }) {
           kind === "exam" ? (
             <ExamEditor
               content={auto.content as unknown as ExamContent}
-              setContent={(u) => auto.setContent((p) => u(p as unknown as ExamContent) as unknown as Record<string, unknown>)}
-              meta={{ concept: material.concept, discipline: material.discipline, subject: material.subject, level: material.level, language: material.language }}
+              setContent={(u) =>
+                auto.setContent(
+                  (p) => u(p as unknown as ExamContent) as unknown as Record<string, unknown>,
+                )
+              }
+              meta={{
+                concept: material.concept,
+                discipline: material.discipline,
+                subject: material.subject,
+                level: material.level,
+                language: material.language,
+              }}
               materialId={material.id}
             />
           ) : kind === "rubric" ? (
             <CriticalEditor
               content={auto.content as unknown as CtContent}
-              setContent={(u) => auto.setContent((p) => u(p as unknown as CtContent) as unknown as Record<string, unknown>)}
+              setContent={(u) =>
+                auto.setContent(
+                  (p) => u(p as unknown as CtContent) as unknown as Record<string, unknown>,
+                )
+              }
               language={material.language}
             />
           ) : kind === "map" ? (
             <MapEditor
               content={auto.content as unknown as MapContent}
-              setContent={(u) => auto.setContent((p) => u(p as unknown as MapContent) as unknown as Record<string, unknown>)}
-              meta={{ concept: material.concept, discipline: material.discipline, language: material.language }}
+              setContent={(u) =>
+                auto.setContent(
+                  (p) => u(p as unknown as MapContent) as unknown as Record<string, unknown>,
+                )
+              }
+              meta={{
+                concept: material.concept,
+                discipline: material.discipline,
+                language: material.language,
+              }}
             />
           ) : (
             <>
-            {kind === "research" && (auto.content as unknown as ResearchContent).matrix && (
-              <ConceptMatrixView
-                matrix={(auto.content as unknown as ResearchContent).matrix!}
-                onChange={(m) => auto.setContent((p) => ({ ...p, matrix: m }))}
-                materialId={material.id}
-                discipline={material.discipline}
-                language={material.language}
+              {kind === "research" && (auto.content as unknown as ResearchContent).matrix && (
+                <ConceptMatrixView
+                  matrix={(auto.content as unknown as ResearchContent).matrix!}
+                  onChange={(m) => auto.setContent((p) => ({ ...p, matrix: m }))}
+                  materialId={material.id}
+                  discipline={material.discipline}
+                  language={material.language}
+                />
+              )}
+              {kind === "curriculum" && (
+                <CourseMapSection
+                  subject={material.subject}
+                  discipline={material.discipline}
+                  program={material.id}
+                  title={auto.title || material.concept}
+                  blocks={asDoc(auto.content).sections}
+                  raw={auto.content.courseMap}
+                  onChange={(courseMap) => auto.setContent((p) => ({ ...p, courseMap }))}
+                />
+              )}
+              {kind === "curriculum" && (
+                <CurriculumCheck content={auto.content as unknown as DocContent} />
+              )}
+              <DocEditor
+                content={auto.content as unknown as DocContent}
+                // Keep fields beyond the sections (e.g. the research matrix) when the editor updates them.
+                setContent={(u) =>
+                  auto.setContent((p) => ({
+                    ...p,
+                    ...(u(p as unknown as DocContent) as unknown as Record<string, unknown>),
+                  }))
+                }
+                meta={{
+                  concept: material.concept,
+                  discipline: material.discipline,
+                  subject: material.subject,
+                  level: material.level,
+                  language: material.language,
+                  kind: kind === "class" ? "class" : "guide",
+                }}
               />
-            )}
-            {kind === "curriculum" && <CurriculumCheck content={auto.content as unknown as DocContent} />}
-            <DocEditor
-              content={auto.content as unknown as DocContent}
-              // Keep fields beyond the sections (e.g. the research matrix) when the editor updates them.
-              setContent={(u) => auto.setContent((p) => ({ ...p, ...(u(p as unknown as DocContent) as unknown as Record<string, unknown>) }))}
-              meta={{ concept: material.concept, discipline: material.discipline, subject: material.subject, level: material.level, language: material.language, kind: kind === "class" ? "class" : "guide" }}
-            />
             </>
           )
         ) : (
-          <PrintView kind={kind} md={materialToMarkdown(meta, auto.content, view)} map={kind === "map" ? (auto.content as unknown as MapContent) : null} language={material.language} variant={view} />
+          <PrintView
+            kind={kind}
+            md={materialToMarkdown(meta, auto.content, view)}
+            map={kind === "map" ? (auto.content as unknown as MapContent) : null}
+            language={material.language}
+            variant={view}
+          />
         )}
       </div>
 
       {projecting && kind === "class" && (
-        <Projection title={auto.title} doc={auto.content as unknown as DocContent} onClose={() => setProjecting(false)} />
+        <Projection
+          title={auto.title}
+          doc={auto.content as unknown as DocContent}
+          onClose={() => setProjecting(false)}
+        />
       )}
     </DocenteShell>
   );
 }
 
-function ExportItem({ label, onClick, busy, danger }: { label: string; onClick: () => void; busy: boolean; danger?: boolean }) {
+function ExportItem({
+  label,
+  onClick,
+  busy,
+  danger,
+}: {
+  label: string;
+  onClick: () => void;
+  busy: boolean;
+  danger?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -452,40 +718,85 @@ function ExportItem({ label, onClick, busy, danger }: { label: string; onClick: 
         onClick();
       }}
       disabled={busy}
-      className={cn("focus-mist block w-full rounded px-2 py-1.5 text-left text-small hover:bg-muted disabled:opacity-50", danger ? "text-destructive" : "text-foreground")}
+      className={cn(
+        "focus-mist block w-full rounded px-2 py-1.5 text-left text-small hover:bg-muted disabled:opacity-50",
+        danger ? "text-destructive" : "text-foreground",
+      )}
     >
       {busy ? "…" : label}
     </button>
   );
 }
 
-function DeriveLink({ to, from, conv, label }: { to: (typeof CREATE_ROUTE)[keyof typeof CREATE_ROUTE]; from: string; conv: string; label: string }) {
+function DeriveLink({
+  to,
+  from,
+  conv,
+  label,
+}: {
+  to: (typeof CREATE_ROUTE)[keyof typeof CREATE_ROUTE];
+  from: string;
+  conv: string;
+  label: string;
+}) {
   return (
-    <Link to={to} search={{ from, conv, concept: undefined }} className="focus-mist block rounded px-2 py-1.5 text-small text-foreground hover:bg-muted">
+    <Link
+      to={to}
+      search={{ from, conv, concept: undefined }}
+      className="focus-mist block rounded px-2 py-1.5 text-small text-foreground hover:bg-muted"
+    >
       {label}
     </Link>
   );
 }
 
-function PrintView({ kind, md, map, language, variant }: { kind: Material["kind"]; md: string; map: MapContent | null; language: "es" | "en"; variant: Variant }) {
+function PrintView({
+  kind,
+  md,
+  map,
+  language,
+  variant,
+}: {
+  kind: Material["kind"];
+  md: string;
+  map: MapContent | null;
+  language: "es" | "en";
+  variant: Variant;
+}) {
   const tr = useTr();
   const svg = map ? mapToSvg(map, language) : null;
   return (
     <div>
       <p className="mb-3 text-micro text-muted-foreground print:hidden">
         {variant === "student"
-          ? tr("Versión estudiante: sin respuestas, rúbricas, notas ni secciones docentes.", "Student version: no answers, rubrics, notes or teacher sections.")
+          ? tr(
+              "Versión estudiante: sin respuestas, rúbricas, notas ni secciones docentes.",
+              "Student version: no answers, rubrics, notes or teacher sections.",
+            )
           : tr("Vista previa de impresión.", "Print preview.")}
       </p>
       <article className="print-sheet mx-auto max-w-[52rem] rounded-sm bg-paper px-8 py-10 text-ink shadow-md md:px-14 print:max-w-none print:p-0 print:shadow-none">
-        {svg && kind === "map" && <div className="mb-6 [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />}
+        {svg && kind === "map" && (
+          <div
+            className="mb-6 [&_svg]:h-auto [&_svg]:w-full"
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        )}
         <DocMarkdown text={md} className="doc-print" />
       </article>
     </div>
   );
 }
 
-function VersionsPanel({ materialId, onRestored, beforeRestore }: { materialId: string; onRestored: () => Promise<void>; beforeRestore: () => Promise<void> }) {
+function VersionsPanel({
+  materialId,
+  onRestored,
+  beforeRestore,
+}: {
+  materialId: string;
+  onRestored: () => Promise<void>;
+  beforeRestore: () => Promise<void>;
+}) {
   const tr = useTr();
   const { lang } = useI18n();
   const fetchVersions = useServerFn(listVersions);
@@ -496,30 +807,54 @@ function VersionsPanel({ materialId, onRestored, beforeRestore }: { materialId: 
     queryFn: () => fetchVersions({ data: { id: materialId } }) as Promise<MaterialVersion[]>,
   });
   return (
-    <section className="mt-4 rounded-md border border-border p-4" aria-label={tr("Historial de versiones", "Version history")}>
-      <p className="text-small font-medium text-foreground">{tr("Versiones guardadas", "Saved versions")}</p>
-      {isLoading && <p className="mt-2 text-small text-muted-foreground">{tr("Cargando…", "Loading…")}</p>}
+    <section
+      className="mt-4 rounded-md border border-border p-4"
+      aria-label={tr("Historial de versiones", "Version history")}
+    >
+      <p className="text-small font-medium text-foreground">
+        {tr("Versiones guardadas", "Saved versions")}
+      </p>
+      {isLoading && (
+        <p className="mt-2 text-small text-muted-foreground">{tr("Cargando…", "Loading…")}</p>
+      )}
       {data && data.length === 0 && (
         <p className="mt-2 text-small text-muted-foreground">
-          {tr("Aún no hay versiones. Usa «Guardar versión» antes de cambios importantes.", "No versions yet. Use “Save version” before major changes.")}
+          {tr(
+            "Aún no hay versiones. Usa «Guardar versión» antes de cambios importantes.",
+            "No versions yet. Use “Save version” before major changes.",
+          )}
         </p>
       )}
       <ul className="mt-2 space-y-1">
         {data?.map((v) => (
           <li key={v.id} className="flex flex-wrap items-center gap-3 text-small">
             <span className="text-muted-foreground tabular-nums">
-              {formatDate(v.created_at, lang)} {new Date(v.created_at).toLocaleTimeString(lang === "es" ? "es-CL" : "en-GB", { hour: "2-digit", minute: "2-digit" })}
+              {formatDate(v.created_at, lang)}{" "}
+              {new Date(v.created_at).toLocaleTimeString(lang === "es" ? "es-CL" : "en-GB", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
             </span>
             <span className="text-foreground">{v.note || v.title}</span>
             <button
               type="button"
               className="focus-mist text-micro text-muted-foreground underline hover:text-foreground"
               onClick={async () => {
-                if (!window.confirm(tr("¿Restaurar esta versión? El estado actual se guardará antes como versión.", "Restore this version? The current state will be saved as a version first."))) return;
+                if (
+                  !window.confirm(
+                    tr(
+                      "¿Restaurar esta versión? El estado actual se guardará antes como versión.",
+                      "Restore this version? The current state will be saved as a version first.",
+                    ),
+                  )
+                )
+                  return;
                 setErr(null);
                 try {
                   await beforeRestore();
-                  await restore({ data: { versionId: v.id, note: tr("Antes de restaurar", "Before restoring") } });
+                  await restore({
+                    data: { versionId: v.id, note: tr("Antes de restaurar", "Before restoring") },
+                  });
                   await onRestored();
                 } catch (e) {
                   setErr(errorText(e, lang));
@@ -531,19 +866,32 @@ function VersionsPanel({ materialId, onRestored, beforeRestore }: { materialId: 
           </li>
         ))}
       </ul>
-      {err && <p role="alert" className="mt-2 text-small text-destructive">{err}</p>}
+      {err && (
+        <p role="alert" className="mt-2 text-small text-destructive">
+          {err}
+        </p>
+      )}
     </section>
   );
 }
 
-function Projection({ title, doc, onClose }: { title: string; doc: DocContent; onClose: () => void }) {
+function Projection({
+  title,
+  doc,
+  onClose,
+}: {
+  title: string;
+  doc: DocContent;
+  onClose: () => void;
+}) {
   const tr = useTr();
   const slides = doc.sections.filter((s) => s.audience === "all");
   const [i, setI] = useState(0);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") setI((x) => Math.min(slides.length - 1, x + 1));
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ")
+        setI((x) => Math.min(slides.length - 1, x + 1));
       if (e.key === "ArrowLeft" || e.key === "PageUp") setI((x) => Math.max(0, x - 1));
     };
     window.addEventListener("keydown", onKey);
@@ -555,7 +903,12 @@ function Projection({ title, doc, onClose }: { title: string; doc: DocContent; o
   }, [slides.length, onClose]);
   const s = slides[i];
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={tr("Modo proyección", "Projection mode")} className="fixed inset-0 z-[100] flex flex-col bg-background">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={tr("Modo proyección", "Projection mode")}
+      className="fixed inset-0 z-[100] flex flex-col bg-background"
+    >
       <div className="flex items-center gap-4 border-b border-border/60 px-6 py-3 text-small text-muted-foreground">
         <span className="font-serif text-lg text-foreground">{title}</span>
         <span className="tabular-nums">
@@ -573,14 +926,26 @@ function Projection({ title, doc, onClose }: { title: string; doc: DocContent; o
             <DocMarkdown text={s.body} className="doc-projection mt-8" />
           </div>
         ) : (
-          <p className="text-muted-foreground">{tr("No hay secciones para proyectar.", "No sections to project.")}</p>
+          <p className="text-muted-foreground">
+            {tr("No hay secciones para proyectar.", "No sections to project.")}
+          </p>
         )}
       </div>
       <div className="flex justify-between border-t border-border/60 px-6 py-3">
-        <button type="button" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0} className="btn-ghost-gold focus-mist px-4 py-2 text-small disabled:opacity-40">
+        <button
+          type="button"
+          onClick={() => setI((x) => Math.max(0, x - 1))}
+          disabled={i === 0}
+          className="btn-ghost-gold focus-mist px-4 py-2 text-small disabled:opacity-40"
+        >
           ← {tr("Anterior", "Previous")}
         </button>
-        <button type="button" onClick={() => setI((x) => Math.min(slides.length - 1, x + 1))} disabled={i >= slides.length - 1} className="btn-ghost-gold focus-mist px-4 py-2 text-small disabled:opacity-40">
+        <button
+          type="button"
+          onClick={() => setI((x) => Math.min(slides.length - 1, x + 1))}
+          disabled={i >= slides.length - 1}
+          className="btn-ghost-gold focus-mist px-4 py-2 text-small disabled:opacity-40"
+        >
           {tr("Siguiente", "Next")} →
         </button>
       </div>

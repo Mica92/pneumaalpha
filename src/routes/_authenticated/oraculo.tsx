@@ -1,3 +1,4 @@
+import { requestComparison } from "@/lib/comparison-intent";
 import { SITE_URL } from "@/lib/site";
 import { classifyTheme } from "@/lib/topic-classifier";
 import { SiteNav } from "@/components/site-nav";
@@ -192,10 +193,7 @@ function OraclePage() {
         </form>
 
         {submitting && (
-          <p
-            aria-live="polite"
-            className="pneuma-breathe mt-10 text-small text-muted-foreground"
-          >
+          <p aria-live="polite" className="pneuma-breathe mt-10 text-small text-muted-foreground">
             {es
               ? "Estamos leyendo tu pregunta y buscando lo que hay detrás…"
               : "We are reading your question and looking for what lies beneath…"}
@@ -211,7 +209,9 @@ function OraclePage() {
         {result?.safety === "crisis" && (
           <section aria-live="polite" className="fade-up mt-12">
             <div className="rounded-xl border border-bronze/50 bg-card/70 p-7 md:p-9">
-              <p className="label text-bronze-bright">{es ? "Antes de seguir" : "Before we go on"}</p>
+              <p className="label text-bronze-bright">
+                {es ? "Antes de seguir" : "Before we go on"}
+              </p>
               <p className="mt-4 font-serif text-subtitle font-light leading-snug text-foreground">
                 {result.reading}
               </p>
@@ -383,7 +383,21 @@ function OraclePage() {
                       ? { seats: result.perspectives.map((p) => p.philosopher).join(",") }
                       : {}),
                   }}
-                  onClick={() => track("next_action", { action: "compare" })}
+                  onClick={(event) => {
+                    if (
+                      !event.metaKey &&
+                      !event.ctrlKey &&
+                      !event.shiftKey &&
+                      !event.altKey &&
+                      event.button === 0
+                    ) {
+                      requestComparison(
+                        askedQid,
+                        result.perspectives.map((p) => p.philosopher).join(","),
+                      );
+                    }
+                    track("next_action", { action: "compare" });
+                  }}
                   className="btn-ghost-gold focus-mist px-5 py-3 text-small"
                 >
                   {es ? "Comparar perspectivas" : "Compare perspectives"}

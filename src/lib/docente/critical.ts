@@ -142,6 +142,7 @@ export type CtApplication = {
   scoring: string;
 };
 export type CtContent = {
+  transfer?: TransferPlan;
   rubric: RubricRow[];
   activity: CtActivity;
   form: FormId | null;
@@ -342,13 +343,15 @@ export function asCritical(v: unknown, lang: Lang = "es"): CtContent {
       prompt: str(a["prompt"], base.activity.prompt),
       caseText: str(a["caseText"]),
       product: str(a["product"], base.activity.product),
-      minutes: typeof a["minutes"] === "number" && a["minutes"] > 0 ? Math.min(600, a["minutes"]) : 15,
+      minutes:
+        typeof a["minutes"] === "number" && a["minutes"] > 0 ? Math.min(600, a["minutes"]) : 15,
       evidence: str(a["evidence"]),
       expected: str(a["expected"]),
     },
     form,
     reserved: v["reserved"] === true || (form !== null && FORMS[form].reserved),
     applications: apps,
+    ...(!form && isObj(v.transfer) ? { transfer: transferPlan(lang, v.transfer) } : {}),
   };
 }
 
@@ -362,9 +365,11 @@ export function alignmentIssues(c: CtContent): AlignmentIssue[] {
   if (!a.objective.trim()) out.push({ code: "no_objective" });
   if (!a.prompt.trim()) out.push({ code: "no_prompt" });
   if (!a.product.trim()) out.push({ code: "no_product" });
-  if (c.rubric.length === 0) out.push({ code: "no_criteria" });
+  if (!c.transfer && c.rubric.length === 0) out.push({ code: "no_criteria" });
   if (!a.evidence.trim()) out.push({ code: "no_evidence" });
   if ((a.operation === "evaluate_evidence" || a.operation === "transfer") && !a.caseText.trim()) out.push({ code: "no_case" });
+  if (c.transfer && (!c.transfer.second.trim() || c.transfer.second.trim() === a.caseText.trim()))
+    out.push({ code: "no_case" });
   const allowed = new Set<CtDimension>([...OPERATION_DIMENSIONS[a.operation], "metacognition"]);
   const p = a.prompt.toLowerCase();
   if (/objeci|objection/.test(p)) allowed.add("objections");
@@ -408,11 +413,18 @@ const T = (lang: Lang, es: string, en: string) => (lang === "es" ? es : en);
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n+/g, " ");
 
 export function rubricTable(c: CtContent, lang: Lang): string[] {
-  if (c.rubric.length === 0) return [];
+  if (!c.transfer && c.rubric.length === 0) return [];
   const out = [
     `| ${T(lang, "Dimensión", "Dimension")} | 1 · ${CT_LEVEL_LABELS[1][lang]} | 2 · ${CT_LEVEL_LABELS[2][lang]} | 3 · ${CT_LEVEL_LABELS[3][lang]} | 4 · ${CT_LEVEL_LABELS[4][lang]} |`,
     "|---|---|---|---|---|",
   ];
+  if (c.transfer) {
+    for (const row of c.transfer.rows) {
+      const badge = row.noEvidence ? T(lang, " · Sin evidencia", " · No evidence") : "";
+      out.push("| **" + cell(row.name + badge) + "** | " + row.levels.map(cell).join(" | ") + " |");
+    }
+    return out;
+  }
   for (const r of c.rubric) {
     const L = CT_DIMENSION_LABELS[r.dimension];
     out.push(`| **${L.letter}. ${cell(L.name[lang])}** — ${cell(r.criterion)} | ${cell(r.descriptors["1"])} | ${cell(r.descriptors["2"])} | ${cell(r.descriptors["3"])} | ${cell(r.descriptors["4"])} |`);
@@ -427,7 +439,14 @@ export function criticalToMarkdown(c: CtContent, lang: Lang, variant: "teacher" 
   if (variant === "teacher" && c.form) out.push(`> ${FORMS[c.form].title[lang]}${c.reserved ? ` · ${T(lang, "INSTRUMENTO RESERVADO", "RESERVED INSTRUMENT")}` : ""}`);
   out.push(`## ${T(lang, "Actividad", "Activity")}`);
   out.push(`*${T(lang, "Tiempo orientativo", "Suggested time")}: ${a.minutes} min · ${T(lang, "Producto", "Product")}: ${a.product}*`);
-  if (a.caseText.trim()) out.push(`### ${T(lang, "Caso", "Case")}`, a.caseText.trim());
+  if (c.transfer) {
+    out.push(
+      "### " + T(lang, "Caso inicial", "Initial case"),
+      a.caseText.trim(),
+      "### " + T(lang, "Caso de transferencia", "Transfer case"),
+      c.transfer.second.trim(),
+    );
+  } else if (a.caseText.trim()) out.push(`### ${T(lang, "Caso", "Case")}`, a.caseText.trim());
   out.push(`### ${T(lang, "Consigna", "Prompt")}`, a.prompt.trim());
   if (variant === "student") return out;
   out.push(`## ${T(lang, "Alineación", "Alignment")}`);
@@ -437,6 +456,11 @@ export function criticalToMarkdown(c: CtContent, lang: Lang, variant: "teacher" 
   if (a.expected.trim()) out.push(`- **${T(lang, "Operación esperada", "Expected operation")}:** ${a.expected}`);
   out.push(`## ${T(lang, "Rúbrica de pensamiento crítico", "Critical-thinking rubric")}`);
   out.push(rubricTable(c, lang).join("\n"));
+  if (c.transfer?.observation.trim())
+    out.push(
+      "### " + T(lang, "Observación docente", "Teacher observation"),
+      c.transfer.observation.trim(),
+    );
   const ex = c.rubric.filter((r) => r.examples.trim());
   if (ex.length) {
     out.push(`### ${T(lang, "Ejemplos de desempeño", "Performance examples")}`);
@@ -457,4 +481,62 @@ export function criticalToMarkdown(c: CtContent, lang: Lang, variant: "teacher" 
   }
   out.push(`*${T(lang, "Rúbrica local inspirada en tradiciones de pensamiento crítico y metacognición; pendiente de calibración y validación. No ha sido validada por Paul y Elder ni por Halpern.", "Local rubric inspired by critical-thinking and metacognition traditions; pending calibration and validation. Not validated by Paul and Elder or Halpern.")}*`);
   return out;
+}
+
+// Class transfer is a distinct instrument. Do not reinterpret A–D dimensions.
+const transferRows = {
+ es: [
+ ["Claridad","Afirma algo sin definir la idea central.","Nombra la idea central, pero deja términos ambiguos.","Define la idea central y la ilustra con un ejemplo.","Distingue dos interpretaciones y explica cuál utiliza."],
+ ["Precisión","Generaliza sin delimitar el alcance.","Menciona una condición sin explicar su efecto.","Delimita a quién y en qué circunstancias se aplica su criterio.","Identifica una excepción y ajusta el alcance de la afirmación."],
+ ["Relevancia","Cita un dato ajeno a la decisión.","Cita un dato pertinente sin conectarlo con la tesis.","Explica por qué el dato respalda su decisión.","Distingue entre datos decisivos y accesorios y justifica la selección."],
+ ["Profundidad","Repite el problema sin examinar sus supuestos.","Identifica un supuesto o una consecuencia.","Explica cómo el supuesto afecta la decisión.","Contrasta consecuencias y examina un supuesto alternativo en el segundo caso."],
+ ["Lógica","Concluye sin aportar razones.","Ofrece una razón sin mostrar cómo se sigue la conclusión.","Conecta premisas y conclusión mediante una regla explícita.","Prueba la regla en ambos casos y justifica cualquier diferencia."],
+ ["Humildad epistémica","Ignora la objeción presentada.","Reconoce la objeción sin analizarla.","Explica qué parte de su argumento cuestiona la objeción.","Revisa o defiende su postura con razones y señala qué evidencia podría cambiarla."],
+ ],
+ en: [
+ ["Clarity","Makes a claim without defining its central idea.","Names the idea but leaves key terms ambiguous.","Defines the idea and gives an example.","Distinguishes two interpretations and explains the chosen one."],
+ ["Precision","Generalizes without limits.","Mentions a condition without explaining its effect.","Specifies who is affected and under what conditions.","Identifies an exception and adjusts the scope of the claim."],
+ ["Relevance","Cites an unrelated detail.","Names a relevant detail without connecting it to the claim.","Explains why the detail supports the decision.","Distinguishes decisive facts from incidental details and explains the choice."],
+ ["Depth","Restates the problem without examining assumptions.","Identifies an assumption or consequence.","Explains how an assumption affects the decision.","Weighs competing consequences and tests an alternative assumption in the second case."],
+ ["Logic","Gives a conclusion without reasons.","Offers a reason without connecting it to the conclusion.","Connects premises to the conclusion with an explicit rule.","Tests the rule in both cases and justifies differences."],
+ ["Epistemic humility","Ignores the stated objection.","Acknowledges the objection without examining it.","Explains which part of the argument is challenged.","Revises or defends the position with reasons and identifies evidence that could change it."],
+ ],
+};
+export type TransferPlan = {
+  second: string;
+  observation: string;
+  rows: { name: string; levels: string[]; noEvidence: boolean }[];
+};
+function transferPlan(lang:Lang, raw:unknown):TransferPlan {
+  const v = isObj(raw) ? raw : {};
+  const rows = Array.isArray(v.rows) ? v.rows : [];
+  return {
+    second:str(v.second), observation:str(v.observation),
+    rows:transferRows[lang].map(([name,...defaults],i)=>{
+      const row = isObj(rows[i]) ? rows[i] : {};
+      const levels = Array.isArray(row.levels) ? row.levels : [];
+      return {name,levels:defaults.map((d,j)=>str(levels[j],d)),noEvidence:row.noEvidence===true};
+    })
+  };
+}
+
+export function fromClass(lang:Lang, objective:string, topic:string):CtContent {
+  const es=lang==="es";
+  const speech=/libertad de expresi[oó]n|freedom of (speech|expression)|free speech/i.test(topic+" "+objective);
+  const result = newContent(lang,[]);
+  const a=result.activity;
+  a.objective=objective.trim() || (es?"Justificar una decisión y contrastarla en un contexto nuevo.":"Justify a decision and test it in a new context.");
+  a.operation="transfer";
+  a.minutes=25;
+  a.product=es?"Dos decisiones justificadas y una comparación":"Two justified decisions and a comparison";
+  a.caseText=speech
+    ? (es?"Un colegio exige autorización previa para publicar críticas al reglamento en el diario escolar. La dirección quiere evitar acusaciones falsas. Los editores objetan que la autorización puede silenciar críticas fundadas. ¿Qué regla propondrías?":"A school requires prior approval for criticism of its rules in the student paper. The principal wants to prevent false accusations. Editors object that approval can silence justified criticism. What rule would you propose?")
+    : (es?"Un curso debe elegir un criterio para debatir «"+topic+"». La mayoría propone aceptar solo ejemplos del manual. Otra persona objeta que eso excluiría experiencias pertinentes. ¿Qué criterio defenderías?":"A class discussing “"+topic+"” proposes accepting only textbook examples. Someone objects that this would exclude relevant experiences. What criterion would you defend?");
+  result.transfer=transferPlan(lang,{second:speech
+    ? (es?"Una comunidad digital oculta automáticamente toda publicación que recibe cinco denuncias. Sus moderadores buscan frenar el acoso. Un grupo objeta que se pueden coordinar denuncias para censurar opiniones legítimas. ¿Qué regla propondrías?":"An online community hides any post that receives five reports. Moderators want to reduce harassment. Members object that coordinated reports can silence legitimate views. What rule would you propose?")
+    : (es?"Una biblioteca municipal prepara una exposición sobre «"+topic+"». Solo admite testimonios locales. Una asociación objeta que faltan estudios externos que podrían corregir errores. ¿Qué criterio defenderías?":"A public library preparing an exhibit on “"+topic+"” accepts only local accounts. A group objects that outside studies could correct errors. What criterion would you defend?")});
+  a.prompt=es?"En cada caso define el concepto central, delimita a quién afecta la regla y justifica tu decisión con un dato pertinente. Explica un supuesto y responde a la objeción. Compara tus decisiones y señala qué evidencia te haría cambiar de opinión.":"In each case define the central concept, specify who the rule affects and justify your decision with a relevant fact. Explain an assumption and respond to the objection. Compare the decisions and identify evidence that could change your mind.";
+  a.evidence=es?"Contrasta las razones, el tratamiento de la objeción y el alcance del criterio en ambas respuestas.":"Compare the reasons, responses to objections and scope of the criterion in both answers.";
+  a.expected=es?"Aplicar el mismo criterio o justificar su revisión. Una actividad aislada no demuestra progreso ni impacto causal.":"Apply the same criterion or justify revising it. One activity cannot establish progress or causal impact.";
+  return result;
 }
