@@ -1,0 +1,52 @@
+name: Verificar navegación y Docente
+on:
+  push:
+    branches: [kionas/qa-ux-navigation-docente]
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [a49efa13c77ecc1b0bf9e8e8e68b8af63e0375ed, f20956927ce26d7a306c98d6724eb293cc7dcf2f]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: synthetic
+      SUPABASE_URL: http://127.0.0.1:54321
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Install
+        run: |
+          mv .env "$RUNNER_TEMP/excluded.env"
+          bun install --frozen-lockfile --ignore-scripts
+      - name: Tests
+        run: |
+          bun test ./src > "$RUNNER_TEMP/tests.log" 2>&1 || { tail -25 "$RUNNER_TEMP/tests.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/tests.log"
+      - name: Types
+        if: always()
+        run: node node_modules/typescript/bin/tsc --noEmit --pretty false
+      - name: Build
+        if: always()
+        run: |
+          bun run build > "$RUNNER_TEMP/build.log" 2>&1 || { tail -25 "$RUNNER_TEMP/build.log" | cut -c1-350; exit 1; }
+          tail -4 "$RUNNER_TEMP/build.log"
+      - name: Lint
+        if: always()
+        run: |
+          bun run lint --format json --output-file "$RUNNER_TEMP/lint.json" && exit 0
+          node -e 'let f=require(process.env.RUNNER_TEMP+"/lint.json");let e=f.flatMap(a=>a.messages.filter(m=>m.severity===2).map(m=>[a.filePath.replace(process.cwd(),""),m.ruleId,m.line]));console.log(e.length,"errores",e.filter(m=>m[1]==="prettier/prettier").length,"formato");for(let a of f.filter(a=>/site-nav|site-footer|philosopher-card|map-question|docente.index|docente\/shell|filosofos\.|mi-mapa|oraculo|umbral|_authenticated\/index/.test(a.filePath)))console.log("UXlint",a.filePath.split("/").pop(),a.errorCount,a.warningCount,a.messages.filter(m=>m.ruleId!=="prettier/prettier").map(m=>m.ruleId))'
+          exit 1
