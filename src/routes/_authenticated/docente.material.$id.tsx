@@ -1,3 +1,6 @@
+import { createTransfer } from "@/lib/docente/transfer.functions";
+import { CourseMapSection } from "@/components/docente/course-map";
+import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -58,16 +61,19 @@ export const Route = createFileRoute("/_authenticated/docente/material/$id")({
 
 function MaterialPage() {
   const { id } = Route.useParams();
+  const { user } = useAuth();
   const tr = useTr();
   const { lang } = useI18n();
   const fetchMaterial = useServerFn(getMaterial);
   const q = useQuery({
-    queryKey: ["docente-material", id],
+    queryKey: ["docente-material", id, user?.id],
+    enabled: !!user,
     queryFn: () => fetchMaterial({ data: { id } }) as Promise<Material>,
     staleTime: Infinity,
+    gcTime: 0,
     refetchOnWindowFocus: false,
   });
-  if (q.isLoading)
+  if (!user || q.isLoading)
     return (
       <DocenteShell>
         <p role="status" className="text-small text-muted-foreground">{tr("Abriendo material…", "Opening material…")}</p>
@@ -82,7 +88,7 @@ function MaterialPage() {
         </Link>
       </DocenteShell>
     );
-  return <Workspace key={q.data.id + q.dataUpdatedAt} material={q.data} />;
+  return <Workspace key={user.id + q.data.id + q.dataUpdatedAt} material={q.data} />;
 }
 
 type View = "edit" | "teacher" | "student";
@@ -91,6 +97,7 @@ function Workspace({ material }: { material: Material }) {
   const tr = useTr();
   const { lang } = useI18n();
   const navigate = useNavigate();
+  const makeTransfer = useServerFn(createTransfer);
   const qc = useQueryClient();
   const kind = material.kind;
   const initialContent = useMemo<Record<string, unknown>>(() => {
@@ -98,6 +105,9 @@ function Workspace({ material }: { material: Material }) {
     if (kind === "map") return asMap(material.content);
     if (kind === "research") return asResearch(material.content);
     if (kind === "rubric") return asCritical(material.content, material.language) as unknown as Record<string, unknown>;
+    if (kind === "curriculum") {
+      return { ...asDoc(material.content), courseMap: material.content.courseMap ?? null };
+    }
     return asDoc(material.content);
   }, [kind, material.content]);
   const auto = useAutosave<Record<string, unknown>>(material.id, { title: material.title, content: initialContent });
@@ -388,6 +398,21 @@ function Workspace({ material }: { material: Material }) {
         )}
       </div>
 
+      {kind === "class" && view === "edit" && !archivedAt && (
+        <div className="mt-5 print:hidden">
+          <button type="button" className="btn-ghost-gold focus-mist px-4 py-2 text-small"
+            disabled={!!busy || auto.state !== "saved"}
+            onClick={() => void run("transfer",async()=>{
+              const {id}=await makeTransfer({data:{id:material.id}});
+              await qc.invalidateQueries({queryKey:["docente-materials"]});
+              await qc.invalidateQueries({queryKey:["docente-related",material.id]});
+              await navigate({to:"/docente/material/$id",params:{id}});
+            })}>
+            {tr("Crear rúbrica de transferencia","Create transfer rubric")}
+          </button>
+          <p className="mt-2 text-small text-muted-foreground">{tr("Se guardará una rúbrica nueva con dos casos editables. Revisa su relación con el objetivo de la clase.","A new rubric with two editable cases will be saved. Check how they fit the class objective.")}</p>
+        </div>
+      )}
       <RelatedMaterials material={material} />
 
       <div className="mt-8">
@@ -421,6 +446,11 @@ function Workspace({ material }: { material: Material }) {
                 discipline={material.discipline}
                 language={material.language}
               />
+            )}
+            {kind === "curriculum" && (
+              <CourseMapSection subject={material.subject} discipline={material.discipline} program={material.id} title={auto.title || material.concept}
+                blocks={asDoc(auto.content).sections} raw={auto.content.courseMap}
+                onChange={courseMap => auto.setContent(p => ({ ...p, courseMap }))} />
             )}
             {kind === "curriculum" && <CurriculumCheck content={auto.content as unknown as DocContent} />}
             <DocEditor

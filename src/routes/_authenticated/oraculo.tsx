@@ -1,3 +1,4 @@
+import { requestComparison } from "@/lib/comparison-intent";
 import { SITE_URL } from "@/lib/site";
 import { classifyTheme } from "@/lib/topic-classifier";
 import { SiteNav } from "@/components/site-nav";
@@ -383,7 +384,12 @@ function OraclePage() {
                       ? { seats: result.perspectives.map((p) => p.philosopher).join(",") }
                       : {}),
                   }}
-                  onClick={() => track("next_action", { action: "compare" })}
+                  onClick={(event) => {
+                    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+                      requestComparison(askedQid, result.perspectives.map((p) => p.philosopher).join(","));
+                    }
+                    track("next_action", { action: "compare" });
+                  }}
                   className="btn-ghost-gold focus-mist px-5 py-3 text-small"
                 >
                   {es ? "Comparar perspectivas" : "Compare perspectives"}

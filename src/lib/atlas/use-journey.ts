@@ -44,6 +44,8 @@ export function useJourney() {
   return {
     nodes: query.data ?? [],
     isLoading: query.isLoading,
+    isError: query.isError,
+    retry: query.refetch,
     add,
     remove: removeMutation.mutate,
   };

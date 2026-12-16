@@ -17,6 +17,7 @@ export type AtlasViewLink = {
   source: string;
   target: string;
   kind: RelationKind;
+  origin?: "editorial" | "recorded" | "suggested";
 };
 
 type Sim = { id: string; x: number; y: number; vx: number; vy: number; r: number };
@@ -28,6 +29,8 @@ type Props = {
   onSelect: (id: string | null) => void;
   onSelectLink?: (source: string, target: string) => void;
   className?: string;
+  preserveView?: boolean;
+  lang?: "es" | "en";
 };
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -82,7 +85,7 @@ function drawShape(
   }
 }
 
-export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, className }: Props) {
+export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, className, preserveView = false, lang = "en" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -95,6 +98,7 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
   const focusRef = useRef(focus);
   const hoverRef = useRef<string | null>(null);
   const appearRef = useRef(new Map<string, number>());
+  const down = useRef({ x: 0, y: 0 });
   const dragRef = useRef<{ mode: "none" | "pan" | "node"; id?: string; px: number; py: number }>({
     mode: "none",
     px: 0,
@@ -114,8 +118,12 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
   useEffect(() => {
     const sim = simRef.current;
     const now = performance.now();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const present = new Set(nodes.map((n) => n.id));
-    for (const id of [...sim.keys()]) if (!present.has(id)) sim.delete(id);
+    for (const id of [...sim.keys()]) if (!present.has(id)) {
+      sim.delete(id);
+      appearRef.current.delete(id);
+    }
     nodes.forEach((n, i) => {
       if (sim.has(n.id)) return;
       const parent = links.find((l) => l.target === n.id || l.source === n.id);
@@ -125,8 +133,8 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
       const rad = anchor ? 60 + Math.random() * 40 : 180 + Math.random() * 120;
       sim.set(n.id, {
         id: n.id,
-        x: (anchor?.x ?? 0) + Math.cos(a) * rad,
-        y: (anchor?.y ?? 0) + Math.sin(a) * rad,
+        x: reduced ? (n.pinned ? 0 : 48 * Math.sqrt(i + 1) * Math.cos(i * 2.4)) : (anchor?.x ?? 0) + Math.cos(a) * rad,
+        y: reduced ? (n.pinned ? 0 : 48 * Math.sqrt(i + 1) * Math.sin(i * 2.4)) : (anchor?.y ?? 0) + Math.sin(a) * rad,
         vx: 0,
         vy: 0,
         r: BASE_R[n.kind] * (0.85 + (n.weight ?? 0.3) * 0.7),
@@ -141,8 +149,8 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
   }, [nodes, links, reheat]);
 
   useEffect(() => {
-    reheat();
-  }, [focus, reheat]);
+    if (!preserveView) reheat();
+  }, [focus, preserveView, reheat]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -194,13 +202,13 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
 
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const step = () => {
       const sim = simRef.current;
-      const list = [...sim.values()];
       const currentNodes = nodesRef.current;
-      const nodeById = new Map(currentNodes.map((n) => [n.id, n]));
-
-      if (alphaRef.current > 0.004 && list.length) {
+      if (!motion.matches && alphaRef.current > 0.004 && sim.size) {
+        const list = [...sim.values()];
+        const nodeById = new Map(currentNodes.map((n) => [n.id, n]));
         for (let i = 0; i < list.length; i++) {
           const a = list[i];
           for (let j = i + 1; j < list.length; j++) {
@@ -270,7 +278,7 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
       }
 
       // cámara: acercarse suavemente al nodo con foco
-      if (focusRef.current) {
+      if (!preserveView && !motion.matches && focusRef.current) {
         const p = sim.get(focusRef.current);
         if (p) {
           view.x += (-p.x * view.k - view.x) * 0.05;
@@ -286,7 +294,7 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
       const now = performance.now();
       const appearOf = (id: string) => {
         const t = appearRef.current.get(id);
-        if (t === undefined) return 1;
+        if (motion.matches || t === undefined) return 1;
         return clamp((now - t) / 650, 0, 1);
       };
 
@@ -299,7 +307,9 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
         ctx.globalAlpha = (f ? (active ? 0.7 : 0.07) : 0.2) * t;
         ctx.strokeStyle = active ? palette.accent : palette.border;
         ctx.lineWidth = (active ? 1.1 : 0.7) / view.k;
-        ctx.setLineDash(l.kind === "opposedTo" ? [4 / view.k, 4 / view.k] : []);
+        const pattern = l.origin === "suggested" ? [1, 5] : l.origin === "recorded" ? [9, 4]
+          : l.kind === "opposedTo" ? [4, 4] : [];
+        ctx.setLineDash(pattern.map((length) => length / view.k));
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
@@ -420,6 +430,7 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
     canvas.addEventListener("wheel", onWheel, { passive: false });
 
     const onDown = (e: PointerEvent) => {
+      down.current = { x: e.clientX, y: e.clientY };
       canvas.setPointerCapture(e.pointerId);
       const id = pick(e.clientX, e.clientY);
       dragRef.current = {
@@ -458,7 +469,7 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
     };
     const onUp = (e: PointerEvent) => {
       const d = dragRef.current;
-      const moved = Math.abs(e.clientX - d.px) + Math.abs(e.clientY - d.py);
+      const moved = Math.abs(e.clientX - down.current.x) + Math.abs(e.clientY - down.current.y);
       if (d.mode === "node" && d.id && moved < 6) onSelect(d.id);
       if (d.mode === "pan" && moved < 6) {
         const l = pickLink(e.clientX, e.clientY);
@@ -483,7 +494,7 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointerleave", onLeave);
     };
-  }, [onSelect, onSelectLink]);
+  }, [onSelect, onSelectLink, preserveView]);
 
   const zoomBy = (factor: number) => {
     viewRef.current.k = clamp(viewRef.current.k * factor, 0.3, 3);
@@ -502,16 +513,16 @@ export function AtlasCanvas({ nodes, links, focus, onSelect, onSelectLink, class
       />
       <div className="absolute bottom-4 right-4 flex flex-col gap-1">
         {[
-          { label: "+", fn: () => zoomBy(1.25), aria: "Zoom in" },
-          { label: "−", fn: () => zoomBy(0.8), aria: "Zoom out" },
-          { label: "◎", fn: reset, aria: "Reset view" },
+          { label: "+", fn: () => zoomBy(1.25), aria: lang === "es" ? "Acercar" : "Zoom in" },
+          { label: "−", fn: () => zoomBy(0.8), aria: lang === "es" ? "Alejar" : "Zoom out" },
+          { label: "◎", fn: reset, aria: lang === "es" ? "Restablecer vista" : "Reset view" },
         ].map((b) => (
           <button
             key={b.label}
             type="button"
             onClick={b.fn}
             aria-label={b.aria}
-            className="h-8 w-8 rounded-md border border-border bg-background/70 text-small text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
+            className="focus-mist h-10 w-10 rounded-md border border-border bg-background/70 text-small text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
           >
             {b.label}
           </button>

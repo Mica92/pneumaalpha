@@ -1,13 +1,17 @@
+import { useAuth } from "@/hooks/use-auth";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { updateThoughtObject } from "@/lib/workspace.functions";
+import { mapIdeas } from "@/lib/atlas/map-ideas.functions";
+import { comparisons, ideaId, pairKey, type Idea } from "@/lib/atlas/idea-evidence";
+import { IdeaPanel } from "@/components/atlas/idea-panel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SITE_URL } from "@/lib/site";
 import { useCallback, useMemo, useState } from "react";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import {
-  AtlasCanvas,
-  type AtlasViewLink,
-  type AtlasViewNode,
-} from "@/components/atlas/atlas-canvas";
+import { MapQuestion } from "@/components/atlas/map-question";
+import { MapWorkspace, type MapNode, type MapEdge } from "@/components/atlas/map-workspace";
 import { AtlasPanel } from "@/components/atlas/atlas-panel";
 import { useI18n } from "@/lib/i18n";
 import { useJourney } from "@/lib/atlas/use-journey";
@@ -15,6 +19,9 @@ import {
   ATLAS_RELATIONS,
   ENTITY_BY_ID,
   expansionOf,
+  entityForChat,
+  kindLabel,
+  relationLabel,
   suggestionsFrom,
   type EntityKind,
 } from "@/lib/atlas";
@@ -24,13 +31,13 @@ export const Route = createFileRoute("/_authenticated/mi-mapa")({
   component: PersonalMapPage,
   head: () => ({
     meta: [
-      { title: "Tu Mapa Filosófico — Kionas" },
+      { title: "Mi mapa de ideas — Kionas" },
       {
         name: "description",
         content:
           "El mapa de tu propio recorrido: las mentes, ideas y preguntas que has explorado, y hacia dónde podrías seguir.",
       },
-      { property: "og:title", content: "Tu Mapa Filosófico — Kionas" },
+      { property: "og:title", content: "Mi mapa de ideas — Kionas" },
       {
         property: "og:description",
         content: "Tu recorrido intelectual, dibujado como una constelación que crece contigo.",
@@ -46,7 +53,7 @@ const SELF_ID = "__self__";
 
 const COPY = {
   kicker: { es: "Tu constelación", en: "Your constellation" },
-  title: { es: "Tu Mapa Filosófico", en: "Your Philosophical Map" },
+  title: { es: "Mi mapa de ideas", en: "My idea map" },
   sub: {
     es: "Cada conversación deja una huella. Este mapa crece contigo: muestra lo que has explorado y hacia dónde se abre.",
     en: "Every conversation leaves a trace. This map grows with you: what you have explored, and where it opens next.",
@@ -87,17 +94,48 @@ const INSTRUMENTS: { to: string; es: string; en: string; d: { es: string; en: st
   { to: "/conocimiento", es: "Red de ideas", en: "Idea network", d: { es: "El mapa universal.", en: "The universal map." } },
 ];
 
+const NO_NOTES: Idea[] = [];
+const views = [
+  ["all", "Todo", "All"], ["journey", "Recorrido", "Journey"], ["notes", "Guardado", "Saved"],
+  ["links", "Conexiones", "Connections"], ["changes", "Evolución", "Evolution"], ["pairs", "Tensiones", "Tensions"],
+] as const;
+
 function PersonalMapPage() {
+  const { user, loading } = useAuth();
+  return loading || !user ? null : <AccountMap key={user.id} owner={user.id} />;
+}
+
+function AccountMap({ owner }: { owner: string }) {
   const { lang } = useI18n();
-  const { nodes: journey, isLoading, add, remove } = useJourney();
+  const { nodes: journey, isLoading, isError, retry, add, remove } = useJourney();
   const [selected, setSelected] = useState<string | null>(null);
 
+  const es = lang === "es";
+  const [view, setView] = useState<(typeof views)[number][0]>("all");
+  const [tensions, setTensions] = useState(new Set<string>());
+  const qc = useQueryClient();
+  const list = useServerFn(mapIdeas);
+  const update = useServerFn(updateThoughtObject);
+  const noteKey = ["map-ideas", owner];
+  const result = useQuery({ queryKey: noteKey, queryFn: () => list(), gcTime: 0, retry: false });
+  const notes = result.isError ? NO_NOTES : result.data ?? NO_NOTES;
+  const hide = useMutation({
+    mutationFn: (id: string) => update({ data: { id, inMap: false } }),
+    onSuccess: (_, id) => {
+      qc.setQueryData<Idea[]>(noteKey, prev => prev?.filter(n => n.id !== id));
+      setSelected(old => old === ideaId(id) ? null : old);
+      void qc.invalidateQueries({ queryKey: noteKey });
+      void qc.invalidateQueries({ queryKey: ["thought-objects"] });
+    },
+  });
+  const { earlier, candidates } = useMemo(() => comparisons(notes), [notes]);
+  const note = notes.find(n => ideaId(n.id) === selected);
   const byId = useMemo(() => new Map(journey.map((n) => [n.entityId, n])), [journey]);
 
-  const viewNodes: AtlasViewNode[] = useMemo(() => {
+  const viewNodes: MapNode[] = useMemo(() => {
     const maxCount = Math.max(1, ...journey.map((n) => n.count));
-    const list: AtlasViewNode[] = [
-      { id: SELF_ID, kind: "self", label: COPY.you[lang], weight: 1, pinned: true },
+    const list: MapNode[] = [
+      { id: SELF_ID, kind: "self", typeLabel: lang === "es" ? "Centro" : "Center", label: COPY.you[lang], weight: 1, pinned: true },
     ];
     for (const n of journey) {
       const e = ENTITY_BY_ID.get(n.entityId);
@@ -106,25 +144,61 @@ function PersonalMapPage() {
         id: n.entityId,
         kind: e.kind,
         label: e.label[lang],
+        typeLabel: kindLabel(e.kind, lang),
+        sourceLabel: n.reason ?? undefined,
         weight: n.count / maxCount,
         visited: true,
       });
     }
+    for (const n of notes) {
+      list.push({ id: ideaId(n.id), label: n.text, kind: n.kind === "question" ? "question" : "concept",
+        typeLabel: es ? "Nota guardada" : "Saved note", sourceLabel: n.source?.title });
+    }
     return list;
-  }, [journey, lang]);
+  }, [journey, notes, es, lang]);
 
-  const viewLinks: AtlasViewLink[] = useMemo(() => {
+  const viewLinks: MapEdge[] = useMemo(() => {
     const present = new Set(viewNodes.map((n) => n.id));
-    const links: AtlasViewLink[] = journey
+    const links: MapEdge[] = journey
       .filter((n) => present.has(n.entityId))
-      .map((n) => ({ source: SELF_ID, target: n.entityId, kind: "relatedTo" as const }));
+      .map((n) => ({ source: SELF_ID, target: n.entityId, kind: "relatedTo" as const, origin: "recorded" as const, relation: lang === "es" ? "Exploraste" : "Explored" }));
     for (const r of ATLAS_RELATIONS) {
       if (present.has(r.source) && present.has(r.target)) {
-        links.push({ source: r.source, target: r.target, kind: r.kind });
+        links.push({ source: r.source, target: r.target, kind: r.kind, origin: "editorial", relation: relationLabel(r.kind, lang) });
+      }
+    }
+    for (const n of notes) {
+      const target = ideaId(n.id);
+      const author = n.source?.philosopher ? entityForChat(n.source.philosopher) : undefined;
+      const connected = author && present.has(author.id) ? author.id : null;
+      links.push({ source: connected ?? SELF_ID, target, kind: "relatedTo", origin: "recorded",
+        relation: connected ? (es ? "Guardada en este diálogo" : "Saved in this dialogue") : (es ? "Guardaste" : "Saved") });
+      const prev = earlier.get(n.id);
+      if (prev) links.push({ source: ideaId(prev.id), target, kind: "relatedTo", origin: "recorded",
+        relation: es ? "Registro posterior del mismo tipo" : "Later entry of the same kind" });
+      for (const other of candidates.get(n.id) ?? []) {
+        if (n.id < other.id && tensions.has(pairKey(n.id, other.id))) {
+          links.push({ source: target, target: ideaId(other.id), kind: "opposedTo", origin: "recorded",
+            relation: es ? "Tensión marcada por ti" : "Tension you marked" });
+        }
       }
     }
     return links;
-  }, [journey, viewNodes]);
+  }, [journey, viewNodes, lang, es, notes, earlier, candidates, tensions]);
+
+  const visible = useMemo(() => {
+    const edges = viewLinks.filter(l => {
+      const save = l.target.startsWith("note:");
+      if (view === "journey") return !save;
+      if (view === "notes") return save;
+      if (view === "links") return l.source !== SELF_ID;
+      if (view === "changes") return save && l.source.startsWith("note:") && l.kind !== "opposedTo";
+      if (view === "pairs") return save && l.kind === "opposedTo";
+      return true;
+    });
+    const ids = new Set(edges.flatMap(l => [l.source, l.target]));
+    return { edges, nodes: viewNodes.filter(n => ids.has(n.id)) };
+  }, [view, viewLinks, viewNodes]);
 
   const suggestions = useMemo(() => {
     const owned = new Set(journey.map((n) => n.entityId));
@@ -160,7 +234,7 @@ function PersonalMapPage() {
   }, [journey, lang]);
 
   const handleSelect = useCallback((id: string | null) => {
-    setSelected(id === SELF_ID ? null : id);
+    setSelected(id);
   }, []);
 
   const entity = selected ? (ENTITY_BY_ID.get(selected) ?? null) : null;
@@ -191,7 +265,16 @@ function PersonalMapPage() {
 
         {isLoading ? (
           <p className="text-small text-muted-foreground">{COPY.loading[lang]}</p>
-        ) : journey.length === 0 ? (
+        ) : isError ? (
+          <div role="alert">
+            <p>{lang === "es" ? "No se pudo cargar el mapa." : "Unable to load your map."}</p>
+            <button type="button" onClick={() => void retry()} className="focus-mist btn-ghost-gold mt-3">
+              {lang === "es" ? "Reintentar" : "Retry"}
+            </button>
+          </div>
+        ) : !journey.length && result.isPending ? (
+          <p role="status">{COPY.loading[lang]}</p>
+        ) : !journey.length && !notes.length && !result.isError ? (
           <div className="card-editorial max-w-xl p-8">
             <h2 className="font-serif text-subtitle font-light text-foreground">
               {COPY.emptyTitle[lang]}
@@ -213,16 +296,47 @@ function PersonalMapPage() {
           </div>
         ) : (
           <>
-            <div className="grid gap-3 lg:grid-cols-[1fr_340px]">
-              <AtlasCanvas
-                nodes={viewNodes}
-                links={viewLinks}
-                focus={selected}
-                onSelect={handleSelect}
-                className="relative h-[62vh] min-h-[420px] w-full overflow-hidden rounded-xl border border-border bg-card/30 backdrop-blur-sm md:h-[72vh]"
-              />
-
-              {entity ? (
+            <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={es ? "Vistas" : "Views"}>
+              {views.map(([id, spanish, english]) => (
+                <button type="button" key={id} className="focus-mist rounded-lg border border-border px-3 py-2 text-small text-foreground aria-pressed:font-bold aria-pressed:underline"
+                  aria-pressed={view === id} onClick={() => { setSelected(null); setView(id); }}>
+                  {es ? spanish : english}
+                </button>
+              ))}
+            </div>
+            {result.isError && <p role="alert">{es ? "No se pudieron cargar las notas." : "Notes unavailable."}{" "}
+              <button className="focus-mist underline" onClick={() => void result.refetch()}>{es ? "Reintentar" : "Retry"}</button>
+            </p>}
+            {notes.length === 150 && <p>{es ? "Se muestran las 150 notas más recientes." : "Showing the latest 150 notes."}</p>}
+            {!visible.nodes.length ? <p role="status" className="py-6 text-small text-foreground">
+              {result.isPending ? COPY.loading[lang] : view === "changes"
+                ? (es ? "Guarda dos notas distintas del mismo tipo en un diálogo para comparar sus fechas." : "Save two distinct notes of the same kind in one dialogue to compare dates.")
+                : view === "pairs" ? (es ? "En Guardado, abre una nota y contrasta dos posiciones del mismo diálogo para marcar una tensión." : "Open a saved note and compare two positions from the same dialogue to mark a tension.")
+                : view === "links" ? (es ? "Todavía no hay relaciones entre estos nodos." : "No links between these nodes yet.")
+                : (es ? "No hay registros para esta vista." : "No entries for this view.")}
+            </p> : <MapWorkspace
+              lang={lang}
+              nodes={visible.nodes}
+              links={visible.edges}
+              selected={selected?.startsWith("note:") && !note ? null : selected}
+              selectedLabel={note?.text ?? entity?.label[lang] ?? COPY.you[lang]}
+              onSelect={handleSelect}
+              question={selected && (note || record || selected === SELF_ID) && (
+                <MapQuestion key={selected} node={selected} lang={lang}
+                  available={id=>viewNodes.some(n=>n.id===id)||ENTITY_BY_ID.has(id)}
+                  open={id=>{setView("all");handleSelect(id)}} />
+              )}
+              panel={note ? (
+                <IdeaPanel key={note.id} owner={owner} note={note} lang={lang} earlier={earlier.get(note.id)}
+                  choices={candidates.get(note.id) ?? []} tensions={tensions} select={handleSelect}
+                  toggle={key => setTensions(prev => {
+                    const next = new Set(prev);
+                    if (next.has(key)) next.delete(key); else next.add(key);
+                    return next;
+                  })}
+                  busy={hide.isPending} failed={hide.isError && hide.variables === note.id}
+                  remove={() => hide.mutate(note.id)} />
+              ) : entity ? (
                 <div className="flex flex-col gap-2">
                   <AtlasPanel
                     entity={entity}
@@ -231,6 +345,10 @@ function PersonalMapPage() {
                     reason={record?.reason ?? undefined}
                     count={record?.count}
                   />
+                  {record && <p className="text-small text-muted-foreground">
+                    {es ? "Último registro del recorrido" : "Latest journey entry"} · {new Date(record.updatedAt).toLocaleDateString(lang)}.
+                    {es ? " La visita no implica acuerdo. ¿Qué objeción plantearías?" : " A visit does not imply agreement. What would you challenge?"}
+                  </p>}
                   {record && (
                     <button
                       type="button"
@@ -245,6 +363,14 @@ function PersonalMapPage() {
                   )}
                 </div>
               ) : (
+                <div className="card-editorial p-5">
+                  <button className="focus-mist underline" type="button" onClick={() => handleSelect(null)}>
+                    {lang === "es" ? "Cerrar" : "Close"}
+                  </button>
+                  <p className="mt-3">{COPY.youNote[lang]}</p>
+                </div>
+              )}
+              placeholder={(
                 <aside className="card-editorial flex flex-col justify-center gap-3 p-6">
                   <p className="label text-muted-foreground">{COPY.you[lang]}</p>
                   <p className="text-small leading-relaxed text-muted-foreground">
@@ -252,9 +378,9 @@ function PersonalMapPage() {
                   </p>
                 </aside>
               )}
-            </div>
+            />}
 
-            {suggestions.length > 0 && (
+            {view === "all" && suggestions.length > 0 && (
               <section className="mt-10">
                 <p className="label text-primary">{COPY.next[lang]}</p>
                 <div className="mt-3 grid gap-3 md:grid-cols-3">
