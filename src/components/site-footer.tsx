@@ -13,6 +13,7 @@ const GROUPS = [
       { to: "/explorar", es: "Explorar ideas", en: "Explore ideas" },
       { to: "/filosofos", es: "Filósofos", en: "Philosophers" },
       { to: "/mi-mapa", es: "Mi mapa de ideas", en: "My idea map" },
+      { to: "/planes", es: "Planes", en: "Plans" },
     ],
   },
   {

@@ -38,6 +38,10 @@ export function errorText(err: unknown, lang: "es" | "en"): string {
     return es ? "La respuesta de la IA llegó incompleta. Inténtalo de nuevo." : "The AI reply came back incomplete. Please try again.";
   if (msg.includes("AI_FAILED") || msg.includes("AI_NOT_CONFIGURED"))
     return es ? "No se pudo generar el contenido. Inténtalo de nuevo." : "The content could not be generated. Please try again.";
+  if (msg.includes("PAYWALL:docente_plus"))
+    return es
+      ? "Esta herramienta forma parte de Docente Plus (rúbricas, evaluaciones y secuencias). Puedes cambiar de plan en Planes; tus materiales guardados se conservan."
+      : "This tool is part of Teacher Plus (rubrics, assessments and sequences). You can change plan under Plans; your saved materials are kept.";
   if (msg.includes("FORBIDDEN"))
     return es ? "Tu cuenta no tiene acceso a esta acción." : "Your account does not have access to this action.";
   if (msg.includes("NOT_FOUND")) return es ? "No encontramos este material." : "We could not find this material.";

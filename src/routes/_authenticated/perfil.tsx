@@ -7,6 +7,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { PageAtmosphere } from "@/components/page-atmosphere";
+import { isPlanKey, PLANS } from "@/lib/billing/plans";
+import { useBilling } from "@/lib/billing/use-billing";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   component: ProfilePage,
@@ -42,6 +44,18 @@ function ProfilePage() {
   const name = meta.full_name ?? meta.name ?? (es ? "Sin nombre" : "No name");
   const avatar = meta.avatar_url ?? meta.picture ?? null;
   const email = user?.email ?? null;
+
+  const billing = useBilling().data;
+  const names = (billing?.plans ?? []).map((k) => (isPlanKey(k) ? PLANS[k].name[lang] : k));
+  const planSummary = billing?.institutional
+    ? es
+      ? "Acceso institucional"
+      : "Institutional access"
+    : names.length
+      ? names.join(" · ")
+      : es
+        ? "Plan gratuito"
+        : "Free plan";
 
   async function signIn() {
     await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}${window.location.pathname}` });
@@ -89,9 +103,10 @@ function ProfilePage() {
             <div className="card-editorial mt-6 p-6">
               <div>
                 <p className="label">{es ? "Acceso" : "Access"}</p>
-                <p className="mt-2 font-serif text-subtitle text-foreground">
-                  {es ? "Todo Kionas está disponible sin límites" : "All of Kionas is available without limits"}
-                </p>
+                <p className="mt-2 font-serif text-subtitle text-foreground">{planSummary}</p>
+                <Link to="/planes" className="btn-ghost-gold focus-mist mt-4 inline-block px-4 py-2 text-small">
+                  {es ? "Ver planes" : "See plans"}
+                </Link>
               </div>
             </div>
 

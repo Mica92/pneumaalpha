@@ -26,12 +26,15 @@ import { Route as AuthenticatedDialogosRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDocenteRouteImport } from './routes/_authenticated/docente'
 import { Route as AuthenticatedExploradorRouteImport } from './routes/_authenticated/explorador'
 import { Route as AuthenticatedExplorarRouteImport } from './routes/_authenticated/explorar'
+import { Route as AuthenticatedFamiliaRouteImport } from './routes/_authenticated/familia'
 import { Route as AuthenticatedLaboratorioRouteImport } from './routes/_authenticated/laboratorio'
 import { Route as AuthenticatedMesaRouteImport } from './routes/_authenticated/mesa'
 import { Route as AuthenticatedMiMapaRouteImport } from './routes/_authenticated/mi-mapa'
 import { Route as AuthenticatedModoSocratesRouteImport } from './routes/_authenticated/modo-socrates'
+import { Route as AuthenticatedMuestraRouteImport } from './routes/_authenticated/muestra'
 import { Route as AuthenticatedOraculoRouteImport } from './routes/_authenticated/oraculo'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedPlanesRouteImport } from './routes/_authenticated/planes'
 import { Route as AuthenticatedPodcastRouteImport } from './routes/_authenticated/podcast'
 import { Route as AuthenticatedRecorridoRouteImport } from './routes/_authenticated/recorrido'
 import { Route as AuthenticatedReporteRouteImport } from './routes/_authenticated/reporte'
@@ -72,6 +75,7 @@ import { Route as AuthenticatedDocenteRubricasNuevaRouteImport } from './routes/
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiPublicPaymentsDodoWebhookRouteImport } from './routes/api/public/payments/dodo/webhook'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -159,6 +163,11 @@ const AuthenticatedExplorarRoute = AuthenticatedExplorarRouteImport.update({
   path: '/explorar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFamiliaRoute = AuthenticatedFamiliaRouteImport.update({
+  id: '/familia',
+  path: '/familia',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedLaboratorioRoute =
   AuthenticatedLaboratorioRouteImport.update({
     id: '/laboratorio',
@@ -181,6 +190,11 @@ const AuthenticatedModoSocratesRoute =
     path: '/modo-socrates',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMuestraRoute = AuthenticatedMuestraRouteImport.update({
+  id: '/muestra',
+  path: '/muestra',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOraculoRoute = AuthenticatedOraculoRouteImport.update({
   id: '/oraculo',
   path: '/oraculo',
@@ -189,6 +203,11 @@ const AuthenticatedOraculoRoute = AuthenticatedOraculoRouteImport.update({
 const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlanesRoute = AuthenticatedPlanesRouteImport.update({
+  id: '/planes',
+  path: '/planes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPodcastRoute = AuthenticatedPodcastRouteImport.update({
@@ -416,6 +435,12 @@ const LovableEmailTransactionalPreviewRoute =
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPaymentsDodoWebhookRoute =
+  ApiPublicPaymentsDodoWebhookRouteImport.update({
+    id: '/api/public/payments/dodo/webhook',
+    path: '/api/public/payments/dodo/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -434,12 +459,15 @@ export interface FileRoutesByFullPath {
   '/docente': typeof AuthenticatedDocenteRouteWithChildren
   '/explorador': typeof AuthenticatedExploradorRoute
   '/explorar': typeof AuthenticatedExplorarRoute
+  '/familia': typeof AuthenticatedFamiliaRoute
   '/laboratorio': typeof AuthenticatedLaboratorioRoute
   '/mesa': typeof AuthenticatedMesaRoute
   '/mi-mapa': typeof AuthenticatedMiMapaRoute
   '/modo-socrates': typeof AuthenticatedModoSocratesRoute
+  '/muestra': typeof AuthenticatedMuestraRoute
   '/oraculo': typeof AuthenticatedOraculoRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/planes': typeof AuthenticatedPlanesRoute
   '/podcast': typeof AuthenticatedPodcastRoute
   '/recorrido': typeof AuthenticatedRecorridoRoute
   '/reporte': typeof AuthenticatedReporteRoute
@@ -480,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/docente/fuentes/': typeof AuthenticatedDocenteFuentesIndexRoute
+  '/api/public/payments/dodo/webhook': typeof ApiPublicPaymentsDodoWebhookRoute
 }
 export interface FileRoutesByTo {
   '/app': typeof AppRoute
@@ -495,12 +524,15 @@ export interface FileRoutesByTo {
   '/conocimiento': typeof AuthenticatedConocimientoRoute
   '/explorador': typeof AuthenticatedExploradorRoute
   '/explorar': typeof AuthenticatedExplorarRoute
+  '/familia': typeof AuthenticatedFamiliaRoute
   '/laboratorio': typeof AuthenticatedLaboratorioRoute
   '/mesa': typeof AuthenticatedMesaRoute
   '/mi-mapa': typeof AuthenticatedMiMapaRoute
   '/modo-socrates': typeof AuthenticatedModoSocratesRoute
+  '/muestra': typeof AuthenticatedMuestraRoute
   '/oraculo': typeof AuthenticatedOraculoRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/planes': typeof AuthenticatedPlanesRoute
   '/podcast': typeof AuthenticatedPodcastRoute
   '/recorrido': typeof AuthenticatedRecorridoRoute
   '/reporte': typeof AuthenticatedReporteRoute
@@ -542,6 +574,7 @@ export interface FileRoutesByTo {
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/docente/fuentes': typeof AuthenticatedDocenteFuentesIndexRoute
+  '/api/public/payments/dodo/webhook': typeof ApiPublicPaymentsDodoWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -561,12 +594,15 @@ export interface FileRoutesById {
   '/_authenticated/docente': typeof AuthenticatedDocenteRouteWithChildren
   '/_authenticated/explorador': typeof AuthenticatedExploradorRoute
   '/_authenticated/explorar': typeof AuthenticatedExplorarRoute
+  '/_authenticated/familia': typeof AuthenticatedFamiliaRoute
   '/_authenticated/laboratorio': typeof AuthenticatedLaboratorioRoute
   '/_authenticated/mesa': typeof AuthenticatedMesaRoute
   '/_authenticated/mi-mapa': typeof AuthenticatedMiMapaRoute
   '/_authenticated/modo-socrates': typeof AuthenticatedModoSocratesRoute
+  '/_authenticated/muestra': typeof AuthenticatedMuestraRoute
   '/_authenticated/oraculo': typeof AuthenticatedOraculoRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/planes': typeof AuthenticatedPlanesRoute
   '/_authenticated/podcast': typeof AuthenticatedPodcastRoute
   '/_authenticated/recorrido': typeof AuthenticatedRecorridoRoute
   '/_authenticated/reporte': typeof AuthenticatedReporteRoute
@@ -608,6 +644,7 @@ export interface FileRoutesById {
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/docente/fuentes/': typeof AuthenticatedDocenteFuentesIndexRoute
+  '/api/public/payments/dodo/webhook': typeof ApiPublicPaymentsDodoWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -628,12 +665,15 @@ export interface FileRouteTypes {
     | '/docente'
     | '/explorador'
     | '/explorar'
+    | '/familia'
     | '/laboratorio'
     | '/mesa'
     | '/mi-mapa'
     | '/modo-socrates'
+    | '/muestra'
     | '/oraculo'
     | '/perfil'
+    | '/planes'
     | '/podcast'
     | '/recorrido'
     | '/reporte'
@@ -674,6 +714,7 @@ export interface FileRouteTypes {
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
     | '/docente/fuentes/'
+    | '/api/public/payments/dodo/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/app'
@@ -689,12 +730,15 @@ export interface FileRouteTypes {
     | '/conocimiento'
     | '/explorador'
     | '/explorar'
+    | '/familia'
     | '/laboratorio'
     | '/mesa'
     | '/mi-mapa'
     | '/modo-socrates'
+    | '/muestra'
     | '/oraculo'
     | '/perfil'
+    | '/planes'
     | '/podcast'
     | '/recorrido'
     | '/reporte'
@@ -736,6 +780,7 @@ export interface FileRouteTypes {
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
     | '/docente/fuentes'
+    | '/api/public/payments/dodo/webhook'
   id:
     | '__root__'
     | '/_authenticated'
@@ -754,12 +799,15 @@ export interface FileRouteTypes {
     | '/_authenticated/docente'
     | '/_authenticated/explorador'
     | '/_authenticated/explorar'
+    | '/_authenticated/familia'
     | '/_authenticated/laboratorio'
     | '/_authenticated/mesa'
     | '/_authenticated/mi-mapa'
     | '/_authenticated/modo-socrates'
+    | '/_authenticated/muestra'
     | '/_authenticated/oraculo'
     | '/_authenticated/perfil'
+    | '/_authenticated/planes'
     | '/_authenticated/podcast'
     | '/_authenticated/recorrido'
     | '/_authenticated/reporte'
@@ -801,6 +849,7 @@ export interface FileRouteTypes {
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/docente/fuentes/'
+    | '/api/public/payments/dodo/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -818,6 +867,7 @@ export interface RootRouteChildren {
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  ApiPublicPaymentsDodoWebhookRoute: typeof ApiPublicPaymentsDodoWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -941,6 +991,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedExplorarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/familia': {
+      id: '/_authenticated/familia'
+      path: '/familia'
+      fullPath: '/familia'
+      preLoaderRoute: typeof AuthenticatedFamiliaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/laboratorio': {
       id: '/_authenticated/laboratorio'
       path: '/laboratorio'
@@ -969,6 +1026,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedModoSocratesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/muestra': {
+      id: '/_authenticated/muestra'
+      path: '/muestra'
+      fullPath: '/muestra'
+      preLoaderRoute: typeof AuthenticatedMuestraRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/oraculo': {
       id: '/_authenticated/oraculo'
       path: '/oraculo'
@@ -981,6 +1045,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil'
       fullPath: '/perfil'
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/planes': {
+      id: '/_authenticated/planes'
+      path: '/planes'
+      fullPath: '/planes'
+      preLoaderRoute: typeof AuthenticatedPlanesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/podcast': {
@@ -1263,6 +1334,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/dodo/webhook': {
+      id: '/api/public/payments/dodo/webhook'
+      path: '/api/public/payments/dodo/webhook'
+      fullPath: '/api/public/payments/dodo/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsDodoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1338,12 +1416,15 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDocenteRoute: typeof AuthenticatedDocenteRouteWithChildren
   AuthenticatedExploradorRoute: typeof AuthenticatedExploradorRoute
   AuthenticatedExplorarRoute: typeof AuthenticatedExplorarRoute
+  AuthenticatedFamiliaRoute: typeof AuthenticatedFamiliaRoute
   AuthenticatedLaboratorioRoute: typeof AuthenticatedLaboratorioRoute
   AuthenticatedMesaRoute: typeof AuthenticatedMesaRoute
   AuthenticatedMiMapaRoute: typeof AuthenticatedMiMapaRoute
   AuthenticatedModoSocratesRoute: typeof AuthenticatedModoSocratesRoute
+  AuthenticatedMuestraRoute: typeof AuthenticatedMuestraRoute
   AuthenticatedOraculoRoute: typeof AuthenticatedOraculoRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedPlanesRoute: typeof AuthenticatedPlanesRoute
   AuthenticatedPodcastRoute: typeof AuthenticatedPodcastRoute
   AuthenticatedRecorridoRoute: typeof AuthenticatedRecorridoRoute
   AuthenticatedReporteRoute: typeof AuthenticatedReporteRoute
@@ -1371,12 +1452,15 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDocenteRoute: AuthenticatedDocenteRouteWithChildren,
   AuthenticatedExploradorRoute: AuthenticatedExploradorRoute,
   AuthenticatedExplorarRoute: AuthenticatedExplorarRoute,
+  AuthenticatedFamiliaRoute: AuthenticatedFamiliaRoute,
   AuthenticatedLaboratorioRoute: AuthenticatedLaboratorioRoute,
   AuthenticatedMesaRoute: AuthenticatedMesaRoute,
   AuthenticatedMiMapaRoute: AuthenticatedMiMapaRoute,
   AuthenticatedModoSocratesRoute: AuthenticatedModoSocratesRoute,
+  AuthenticatedMuestraRoute: AuthenticatedMuestraRoute,
   AuthenticatedOraculoRoute: AuthenticatedOraculoRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedPlanesRoute: AuthenticatedPlanesRoute,
   AuthenticatedPodcastRoute: AuthenticatedPodcastRoute,
   AuthenticatedRecorridoRoute: AuthenticatedRecorridoRoute,
   AuthenticatedReporteRoute: AuthenticatedReporteRoute,
@@ -1411,6 +1495,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  ApiPublicPaymentsDodoWebhookRoute: ApiPublicPaymentsDodoWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

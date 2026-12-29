@@ -28,7 +28,9 @@ const DialogarSchema = z.object({
 export const dialogar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => DialogarSchema.parse(input))
-  .handler(async ({ data }: { data: z.infer<typeof DialogarSchema> }): Promise<{ text: string }> => {
+  .handler(async ({ data, context }): Promise<{ text: string }> => {
+    const { requireCapability } = await import("@/lib/billing/entitlements.server");
+    await requireCapability(context, "connections");
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY no está configurada.");
 
@@ -86,7 +88,9 @@ function contrastSystem(traditions: Tradition[], lang: "es" | "en"): string {
 export const contrastar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ContrastarSchema.parse(input))
-  .handler(async ({ data }: { data: z.infer<typeof ContrastarSchema> }): Promise<{ text: string }> => {
+  .handler(async ({ data, context }): Promise<{ text: string }> => {
+    const { requireContrast } = await import("@/lib/billing/entitlements.server");
+    await requireContrast(context, "start");
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY no está configurada.");
 
@@ -138,7 +142,9 @@ No te conviertas en un adversario automático ni en un adulador.`;
 export const confrontar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ConfrontarSchema.parse(input))
-  .handler(async ({ data }: { data: z.infer<typeof ConfrontarSchema> }): Promise<{ text: string }> => {
+  .handler(async ({ data, context }): Promise<{ text: string }> => {
+    const { requireCapability } = await import("@/lib/billing/entitlements.server");
+    await requireCapability(context, "objections");
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY no está configurada.");
 

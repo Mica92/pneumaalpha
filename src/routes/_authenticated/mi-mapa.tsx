@@ -16,6 +16,7 @@ import { MapWorkspace, type MapNode, type MapEdge } from "@/components/atlas/map
 import { AtlasPanel } from "@/components/atlas/atlas-panel";
 import { useI18n } from "@/lib/i18n";
 import { useJourney } from "@/lib/atlas/use-journey";
+import { Paywall } from "@/components/paywall";
 import {
   ATLAS_RELATIONS,
   ENTITY_BY_ID,
@@ -155,7 +156,7 @@ function AccountMap({ owner }: { owner: string }) {
   const { lang } = useI18n();
   const navigate = useNavigate();
   const { qid } = Route.useSearch();
-  const { nodes: journey, isLoading, isError, retry, add, remove } = useJourney();
+  const { nodes: journey, isLoading, isError, retry, add, remove, limited } = useJourney();
   const [selected, setSelected] = useState<string | null>(null);
 
   const es = lang === "es";
@@ -561,6 +562,7 @@ function AccountMap({ owner }: { owner: string }) {
 
             {view === "all" && suggestions.length > 0 && (
               <section className="mt-10">
+                {limited && <Paywall capability="map_evolution" className="mb-6" />}
                 <p className="label text-primary">{COPY.next[lang]}</p>
                 <div className="mt-3 grid gap-3 md:grid-cols-3">
                   {suggestions.map((s) => (
@@ -572,6 +574,7 @@ function AccountMap({ owner }: { owner: string }) {
                           s.id,
                           s.kind,
                           lang === "es" ? `Sugerido desde ${s.from}.` : `Suggested from ${s.from}.`,
+                          true,
                         )
                       }
                       className="card-editorial p-4 text-left transition-colors hover:border-primary/50"

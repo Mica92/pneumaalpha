@@ -4,6 +4,8 @@ import { canCompare, createGate, takeComparison, validSelection } from "@/lib/co
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { runRoundtableRound } from "@/lib/roundtable.functions";
+import { Paywall } from "@/components/paywall";
+import { paywallFrom, type Capability } from "@/lib/billing/plans";
 import { MAX_SEATS, type RoundtableTurn } from "@/lib/roundtable.shared";
 import {
   PHILOSOPHERS,
@@ -70,6 +72,7 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
   const [turns, setTurns] = useState<RoundtableTurn[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paywall, setPaywall] = useState<Capability | null>(null);
   const [synthesis, setSynthesis] = useState<string | null>(null);
   const [synthBusy, setSynthBusy] = useState(false);
 
@@ -128,6 +131,8 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
           setTurns(res.turns);
           track("comparison_completed", { seats: seats.length });
         } catch (e) {
+          const cap = paywallFrom(e);
+          if (cap) return setPaywall(cap);
           console.error("[comparar] failed", e);
           setError(
             es
@@ -179,6 +184,8 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
         setSynthesis(res.synthesis);
         track("synthesis_generated", { seats: seats.length });
       } catch (e) {
+        const cap = paywallFrom(e);
+        if (cap) return setPaywall(cap);
         console.error("[comparar] synthesis failed", e);
         setError(
           es
@@ -297,6 +304,7 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
             {es ? "Comparar" : "Compare"}
           </button>
 
+          {paywall && <Paywall capability={paywall} />}
           {error && (
             <p className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-small text-destructive">
               {error}

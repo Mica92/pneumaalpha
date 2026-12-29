@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { assertTeacher } from "./access";
+import { assertTeacher, assertTeacherPlus } from "./access";
 import { consumeQuota, generateJson, qualityRules } from "./ai-helpers";
 import { GUIDE_SECTIONS, GUIDE_TEMPLATES, QUESTION_TYPE_LABELS, SECTION_ACTIONS, NODE_ACTIONS } from "./catalog";
 import { materialDigest } from "./markdown";
@@ -149,8 +149,8 @@ async function insertMaterial(
   return { id: data.id as string };
 }
 
-async function guard(context: { supabase: Sb; userId: string; claims: unknown }, action: string) {
-  await assertTeacher(context.supabase, context.userId, context.claims as Record<string, unknown>);
+async function guard(context: { supabase: Sb; userId: string; claims: unknown }, action: string, plus = false) {
+  await (plus ? assertTeacherPlus : assertTeacher)(context.supabase, context.userId, context.claims as Record<string, unknown>);
   await consumeQuota(context.supabase, context.userId, action);
 }
 
@@ -240,7 +240,7 @@ export const generateExam = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ExamInput.parse(input))
   .handler(async ({ data, context }) => {
-    await guard(context, "exam");
+    await guard(context, "exam", true);
     const source = await loadSource(context.supabase, context.userId, data.fromMaterialId, "exam", data.conversion);
     const docs = await loadSourceContext(context.supabase, context.userId, data.sourceIds, data.language);
     const types =
@@ -294,7 +294,7 @@ export const regenerateQuestion = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }): Promise<ExamQuestion> => {
-    await guard(context, "exam_question");
+    await guard(context, "exam_question", true);
     const system = `${examSystem(data.language)}\n\nDevuelve un objeto JSON con una sola pregunta (la forma indicada).`;
     const prompt = `Concepto: ${data.concept}\nDisciplina: ${data.discipline}\nAsignatura: ${data.subject}\nNivel: ${data.level}
 Reescribe esta pregunta de examen${data.type ? ` como tipo "${data.type}"` : ""}, manteniendo ${data.question.points} puntos.
@@ -524,7 +524,7 @@ export const generateClass = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    await guard(context, "class");
+    await guard(context, "class", true);
     const source = await loadSource(context.supabase, context.userId, data.fromMaterialId, "class", data.conversion);
     const docs = await loadSourceContext(context.supabase, context.userId, data.sourceIds, data.language);
     const system = `Eres el planificador pedagógico de Kionas Docente. Conviertes materiales en una clase concreta, realista y aplicable.
@@ -673,7 +673,7 @@ export const generateCurriculum = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    await guard(context, "curriculum");
+    await guard(context, "curriculum", true);
     const source = await loadSource(context.supabase, context.userId, data.fromMaterialId, "curriculum", data.conversion);
     const docs = await loadSourceContext(context.supabase, context.userId, data.sourceIds, data.language);
     const load = curriculumLoad(data);
@@ -733,7 +733,7 @@ export const proposeDistractors = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }): Promise<{ distractor: string; misconception: string }[]> => {
-    await guard(context, "exam_distractors");
+    await guard(context, "exam_distractors", true);
     const system = `Eres especialista en evaluación de Kionas Docente. Propones distractores para preguntas de selección múltiple.
 
 ${qualityRules(data.language)}
@@ -841,8 +841,8 @@ export const createCriticalInstrument = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const lang = data.language;
-    if (data.mode === "ai") await guard(context, "rubric");
-    else await assertTeacher(context.supabase, context.userId, context.claims as Record<string, unknown>);
+    if (data.mode === "ai") await guard(context, "rubric", true);
+    else await assertTeacherPlus(context.supabase, context.userId, context.claims as Record<string, unknown>);
     let content: CtContent;
     let title: string;
     if (data.mode === "form" && data.form) {

@@ -38,7 +38,7 @@ export const listJourneyNodes = createServerFn({ method: "GET" })
 export const recordJourneyNode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => recordSchema.parse(input))
-  .handler(async ({ data, context }): Promise<{ ok: true }> => {
+  .handler(async ({ data, context }): Promise<{ ok: true; limited: boolean }> => {
     const { supabase, userId } = context;
     const { data: existing } = await supabase
       .from("journey_nodes")
@@ -53,8 +53,12 @@ export const recordJourneyNode = createServerFn({ method: "POST" })
         .update({ count: existing.count + 1, ...(data.reason ? { reason: data.reason } : {}) })
         .eq("id", existing.id);
       if (error) throw new Error(error.message);
-      return { ok: true };
+      return { ok: true, limited: false };
     }
+
+    // Without a plan that includes map evolution the map holds one connection; saved ones are kept.
+    const { canAddMapConnection } = await import("@/lib/billing/entitlements.server");
+    if (!(await canAddMapConnection(context))) return { ok: true, limited: true };
 
     const { error } = await supabase.from("journey_nodes").insert({
       user_id: userId,
@@ -81,7 +85,7 @@ export const recordJourneyNode = createServerFn({ method: "POST" })
           .eq("id", row.id);
       }
     }
-    return { ok: true };
+    return { ok: true, limited: false };
   });
 
 export const removeJourneyNode = createServerFn({ method: "POST" })

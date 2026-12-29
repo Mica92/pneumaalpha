@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { contrastSelection, dialogueHistory } from "@/lib/dialogos.shared";
 import { dialogar, contrastar, confrontar } from "@/lib/dialogos.functions";
+import { Paywall } from "@/components/paywall";
+import { paywallFrom, type Capability } from "@/lib/billing/plans";
 
 type Mode = "dialogar" | "contrastar" | "confrontar";
 
@@ -84,6 +86,7 @@ function DialogoPage() {
     };
   }
   const { messages, input, question, picks, contrast, thesis, confront, busy, error, fichaOpen } = current;
+  const [paywall, setPaywall] = useState<Capability | null>(null);
   const setMessages = setter("messages"), setInput = setter("input"), setQuestion = setter("question"), setPicks = setter("picks"), setContrast = setter("contrast"), setThesis = setter("thesis"), setConfront = setter("confront"), setBusy = setter("busy"), setError = setter("error"), setFichaOpen = setter("fichaOpen");
   if (!t) return null;
 
@@ -110,10 +113,12 @@ function DialogoPage() {
       const res = await dialogarFn({ data: { tradition: id, messages: next, language: lang } });
       if (!res.text?.trim()) throw new Error("empty");
       setMessages((prev) => [...prev, { role: "assistant", content: res.text }]);
-    } catch {
+    } catch (e) {
       setMessages(trimmed);
       setInput(text);
-      setError(tr("dialogue.text15"));
+      const cap = paywallFrom(e);
+      if (cap) setPaywall(cap);
+      else setError(tr("dialogue.text15"));
     } finally {
       requestLock.current = false;
       setBusy(null);
@@ -129,8 +134,10 @@ function DialogoPage() {
       const res = await contrastarFn({ data: { question: question.trim(), traditions: picks, language: lang } });
       if (!res.text?.trim()) throw new Error("empty");
       setContrast(res.text);
-    } catch {
-      setError(tr("dialogue.text16"));
+    } catch (e) {
+      const cap = paywallFrom(e);
+      if (cap) setPaywall(cap);
+      else setError(tr("dialogue.text16"));
     } finally {
       requestLock.current = false;
       setBusy(null);
@@ -146,8 +153,10 @@ function DialogoPage() {
       const res = await confrontarFn({ data: { thesis: thesis.trim(), tradition: id, language: lang } });
       if (!res.text?.trim()) throw new Error("empty");
       setConfront(res.text);
-    } catch {
-      setError(tr("dialogue.text17"));
+    } catch (e) {
+      const cap = paywallFrom(e);
+      if (cap) setPaywall(cap);
+      else setError(tr("dialogue.text17"));
     } finally {
       requestLock.current = false;
       setBusy(null);
@@ -374,6 +383,7 @@ function DialogoPage() {
           </section>
         )}
 
+        {paywall && <Paywall capability={paywall} className="mt-8" />}
         {error && (
           <p className="mt-8 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-small text-destructive" role="alert">
             {error}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteNav } from "@/components/site-nav";
@@ -106,8 +106,8 @@ function SignInPanel() {
       </h1>
       <p className="mt-5 max-w-xl text-lead text-muted-foreground">
         {tr(
-          "Kionas Docente es para profesores aprobados. Entra con tu cuenta de Google para solicitar acceso.",
-          "Kionas Docente is for approved teachers. Sign in with your Google account to request access.",
+          "Kionas Docente es para profesores con acceso institucional o con un plan Docente. Entra con tu cuenta de Google para continuar.",
+          "Kionas Docente is for teachers with institutional access or a Teacher plan. Sign in with your Google account to continue.",
         )}
       </p>
       <button
@@ -119,6 +119,12 @@ function SignInPanel() {
       >
         {tr("Entrar con Google", "Sign in with Google")}
       </button>
+      <p className="mt-6 max-w-xl text-small text-muted-foreground">
+        {tr("¿No enseñas en una institución con acceso? ", "Not teaching at an institution with access? ")}
+        <Link to="/planes" className="text-primary underline-offset-4 hover:underline">
+          {tr("Ver los planes Docente y Familia", "See the Teacher and Family plans")}
+        </Link>
+      </p>
     </GateFrame>
   );
 }
@@ -171,6 +177,12 @@ function RequestForm({
               "Cuéntanos dónde enseñas. El administrador revisa cada solicitud antes de habilitar el espacio.",
               "Tell us where you teach. The administrator reviews each request before enabling the workspace.",
             )}
+      </p>
+      <p className="mt-6 max-w-xl text-small text-muted-foreground">
+        {tr("¿No enseñas en una institución con acceso? ", "Not teaching at an institution with access? ")}
+        <Link to="/planes" className="text-primary underline-offset-4 hover:underline">
+          {tr("Ver los planes Docente y Familia", "See the Teacher and Family plans")}
+        </Link>
       </p>
       <form onSubmit={submit} className="mt-8 grid gap-5">
         <Field label={tr("Nombre completo", "Full name")} htmlFor="rq-name">

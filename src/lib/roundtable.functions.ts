@@ -28,9 +28,12 @@ const RoundSchema = z.object({
 export const runRoundtableRound = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => RoundSchema.parse(input))
-  .handler(async ({ data }): Promise<{ turns: RoundtableTurn[]; synthesis: string | null }> => {
+  .handler(async ({ data, context }): Promise<{ turns: RoundtableTurn[]; synthesis: string | null }> => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY no está configurada.");
+
+    const { requireContrast } = await import("@/lib/billing/entitlements.server");
+    await requireContrast(context, data.synthesize ? "synthesis" : data.previous.length ? "continue" : "start");
 
     const gateway = createLovableAiGatewayProvider(apiKey);
     const model = gateway("google/gemini-3-flash-preview");

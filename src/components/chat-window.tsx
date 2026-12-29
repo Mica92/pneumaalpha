@@ -62,6 +62,9 @@ import {
   type ThoughtObject,
 } from "@/lib/workspace.shared";
 import { ContextRail } from "@/components/workspace/context-rail";
+import { Paywall } from "@/components/paywall";
+import { canDialogueWith, paywallFrom } from "@/lib/billing/plans";
+import { useBilling } from "@/lib/billing/use-billing";
 import { SelectionCapture } from "@/components/workspace/selection-capture";
 import {
   ThinkingComposer,
@@ -169,6 +172,10 @@ function ChatBody({
   autoSend?: boolean;
 }) {
   const sendFn = useServerFn(sendChat);
+  // Plato, Aristotle and Kant are open to everyone; other thinkers need a plan. History stays readable.
+  const billing = useBilling();
+  const [refused, setRefused] = useState(false);
+  const locked = refused || (billing.data ? !canDialogueWith(billing.data.capabilities, philosopher) : false);
   const historyFn = useServerFn(loadFullHistory);
   const migrateFn = useServerFn(migrateConversation);
   const navigate = useNavigate();
@@ -249,6 +256,7 @@ function ChatBody({
     messages: initial,
     transport,
     onError: (err) => {
+      if (paywallFrom(err)) return setRefused(true);
       console.error(err);
       toast.error(t("chat.broken"));
     },
@@ -965,7 +973,8 @@ function ChatBody({
                 </div>
               )}
 
-              {error && <p className="text-center text-micro text-destructive">{error.message}</p>}
+              {locked && <Paywall capability="catalog" />}
+              {error && !locked && <p className="text-center text-micro text-destructive">{error.message}</p>}
             </SelectionCapture>
 
             {!atBottom && messages.length > 2 && (
@@ -986,7 +995,7 @@ function ChatBody({
           {!embedded && !focusMode && <PneumLensRail {...lensProps} />}
         </div>
 
-        <footer className="sticky bottom-0 z-20 border-t border-border/60 bg-background/85 px-3 pt-3 pb-20 backdrop-blur-xl md:px-4 md:pb-safe">
+        <footer className={`sticky bottom-0 z-20 border-t border-border/60 bg-background/85 px-3 pt-3 pb-20 backdrop-blur-xl md:px-4 md:pb-safe ${locked ? "hidden" : ""}`}>
           <div
             role="radiogroup"
             aria-label={lang === "es" ? "Profundidad de las respuestas" : "Answer depth"}

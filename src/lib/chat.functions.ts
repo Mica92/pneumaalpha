@@ -6,6 +6,7 @@ import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway";
 import { buildSystemPrompt, isPhilosopherId, type PhilosopherId } from "@/lib/philosophers";
 import { z } from "zod";
+import { canDialogueWith } from "@/lib/billing/plans";
 import { crisisDirective, detectSafety, offDomainDirective } from "@/lib/safety";
 
 const PhilosopherSchema = z.string().refine(isPhilosopherId, { message: "Filósofo desconocido" });
@@ -79,6 +80,12 @@ export const sendChat = createServerFn({ method: "POST" })
       ? data.philosopher
       : "heidegger";
     const messages = data.messages as UIMessage[];
+
+    // Plato, Aristotle and Kant are open to everyone; the rest of the catalogue needs a plan that includes it.
+    if (!canDialogueWith([], philosopher)) {
+      const { requireCapability } = await import("@/lib/billing/entitlements.server");
+      await requireCapability(context, "catalog");
+    }
 
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY no está configurada.");
@@ -230,6 +237,10 @@ export const migrateConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => MigrateSchema.parse(input))
   .handler(async ({ data, context }) => {
+    if (!canDialogueWith([], data.to)) {
+      const { requireCapability } = await import("@/lib/billing/entitlements.server");
+      await requireCapability(context, "catalog");
+    }
     const { supabase, userId } = context;
     if (data.from === data.to) return { ok: true, copied: 0 };
 

@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -24,10 +24,15 @@ export function useJourney() {
     staleTime: 30_000,
   });
 
+  // True once the person asked for a connection their plan does not include.
+  const [limited, setLimited] = useState(false);
   const addMutation = useMutation({
-    mutationFn: (input: { entityId: string; entityKind: string; reason?: string }) =>
+    mutationFn: ({ explicit: _explicit, ...input }: { entityId: string; entityKind: string; reason?: string; explicit: boolean }) =>
       record({ data: input }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["journey-nodes"] }),
+    onSuccess: (res, vars) => {
+      if (res.limited && vars.explicit) setLimited(true);
+      return qc.invalidateQueries({ queryKey: ["journey-nodes"] });
+    },
   });
 
   const removeMutation = useMutation({
@@ -36,8 +41,8 @@ export function useJourney() {
   });
 
   const add = useCallback(
-    (entityId: string, entityKind: string, reason?: string) =>
-      addMutation.mutate({ entityId, entityKind, ...(reason ? { reason } : {}) }),
+    (entityId: string, entityKind: string, reason?: string, explicit = false) =>
+      addMutation.mutate({ entityId, entityKind, explicit, ...(reason ? { reason } : {}) }),
     [addMutation],
   );
 
@@ -47,6 +52,7 @@ export function useJourney() {
     isError: query.isError,
     retry: query.refetch,
     add,
+    limited,
     remove: removeMutation.mutate,
   };
 }

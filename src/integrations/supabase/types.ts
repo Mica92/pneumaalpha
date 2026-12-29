@@ -143,6 +143,34 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_webhook_events: {
+        Row: {
+          event_type: string
+          outcome: string
+          processed_at: string | null
+          provider: string
+          received_at: string
+          webhook_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_type?: string
+          outcome?: string
+          processed_at?: string | null
+          provider?: string
+          received_at?: string
+          webhook_id: string
+        }
+        Update: {
+          event_type?: string
+          outcome?: string
+          processed_at?: string | null
+          provider?: string
+          received_at?: string
+          webhook_id?: string
+        }
+        Relationships: []
+      }
       conversation_shares: {
         Row: {
           content_md: string
@@ -476,6 +504,95 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      family_activities: {
+        Row: {
+          author_id: string
+          content_md: string
+          created_at: string
+          family_id: string
+          id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          content_md: string
+          created_at?: string
+          family_id: string
+          id?: string
+          title: string
+        }
+        Update: {
+          author_id?: string
+          content_md?: string
+          created_at?: string
+          family_id?: string
+          id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_activities_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "family_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_members: {
+        Row: {
+          created_at: string
+          id: string
+          invited_email: string
+          member_user_id: string | null
+          owner_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          invited_email: string
+          member_user_id?: string | null
+          owner_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invited_email?: string
+          member_user_id?: string | null
+          owner_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      feature_usage: {
+        Row: {
+          feature: string
+          updated_at: string
+          used: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          feature: string
+          updated_at?: string
+          used?: number
+          user_id: string
+        }
+        Update: {
+          feature?: string
+          updated_at?: string
+          used?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       institutional_leads: {
         Row: {
@@ -960,9 +1077,14 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          cancel_at_period_end: boolean
           confirmation_email_sent_at: string | null
           created_at: string
           current_period_end: string | null
+          dodo_customer_id: string | null
+          dodo_product_id: string | null
+          dodo_subscription_id: string | null
+          environment: string | null
           id: string
           ls_customer_id: string | null
           ls_order_id: string | null
@@ -972,6 +1094,8 @@ export type Database = {
           paddle_subscription_id: string | null
           paddle_transaction_id: string | null
           plan: string
+          provider: string | null
+          provider_event_at: string | null
           status: string
           updated_at: string
           user_id: string
@@ -980,9 +1104,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cancel_at_period_end?: boolean
           confirmation_email_sent_at?: string | null
           created_at?: string
           current_period_end?: string | null
+          dodo_customer_id?: string | null
+          dodo_product_id?: string | null
+          dodo_subscription_id?: string | null
+          environment?: string | null
           id?: string
           ls_customer_id?: string | null
           ls_order_id?: string | null
@@ -992,6 +1121,8 @@ export type Database = {
           paddle_subscription_id?: string | null
           paddle_transaction_id?: string | null
           plan: string
+          provider?: string | null
+          provider_event_at?: string | null
           status?: string
           updated_at?: string
           user_id: string
@@ -999,9 +1130,14 @@ export type Database = {
           whop_receipt_id?: string | null
         }
         Update: {
+          cancel_at_period_end?: boolean
           confirmation_email_sent_at?: string | null
           created_at?: string
           current_period_end?: string | null
+          dodo_customer_id?: string | null
+          dodo_product_id?: string | null
+          dodo_subscription_id?: string | null
+          environment?: string | null
           id?: string
           ls_customer_id?: string | null
           ls_order_id?: string | null
@@ -1011,6 +1147,8 @@ export type Database = {
           paddle_subscription_id?: string | null
           paddle_transaction_id?: string | null
           plan?: string
+          provider?: string | null
+          provider_event_at?: string | null
           status?: string
           updated_at?: string
           user_id?: string
@@ -1346,6 +1484,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_family_invite: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      apply_dodo_subscription: {
+        Args: {
+          _cancel_at_period_end: boolean
+          _customer_id: string
+          _environment: string
+          _event_at: string
+          _period_end: string
+          _plan: string
+          _product_id: string
+          _status: string
+          _subscription_id: string
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      consume_free_use: { Args: { _feature: string }; Returns: boolean }
       get_shared_conversation: {
         Args: { _token: string }
         Returns: {
@@ -1357,6 +1515,7 @@ export type Database = {
           title: string
         }[]
       }
+      leave_family: { Args: Record<PropertyKey, never>; Returns: boolean }
       lifetime_seats_taken: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -1380,6 +1539,7 @@ export type Database = {
           work: string
         }[]
       }
+      my_plan_keys: { Args: Record<PropertyKey, never>; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
