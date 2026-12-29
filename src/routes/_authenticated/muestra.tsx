@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { recordInteraction } from "@/lib/billing/upgrade-prompt";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { DocMarkdown } from "@/components/docente/doc-markdown";
@@ -27,6 +29,8 @@ export const Route = createFileRoute("/_authenticated/muestra")({
 function SamplePage() {
   const { lang } = useI18n();
   const es = lang === "es";
+  // Opening the sample guide counts as one use.
+  useEffect(() => recordInteraction(), []);
   return (
     <>
       <SiteNav />

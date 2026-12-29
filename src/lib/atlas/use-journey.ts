@@ -8,6 +8,7 @@ import {
   type JourneyNode,
 } from "@/lib/atlas.functions";
 import { useAuth } from "@/hooks/use-auth";
+import { recordInteraction } from "@/lib/billing/upgrade-prompt";
 
 /** Mapa filosófico personal, sincronizado con la cuenta. */
 export function useJourney() {
@@ -31,6 +32,8 @@ export function useJourney() {
       record({ data: input }),
     onSuccess: (res, vars) => {
       if (res.limited && vars.explicit) setLimited(true);
+      // Only connections the person asked for count as an interaction; automatic visits do not.
+      if (!res.limited && vars.explicit) recordInteraction();
       return qc.invalidateQueries({ queryKey: ["journey-nodes"] });
     },
   });

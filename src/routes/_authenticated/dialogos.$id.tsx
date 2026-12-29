@@ -1,3 +1,4 @@
+import { recordInteraction } from "@/lib/billing/upgrade-prompt";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -113,6 +114,7 @@ function DialogoPage() {
       const res = await dialogarFn({ data: { tradition: id, messages: next, language: lang } });
       if (!res.text?.trim()) throw new Error("empty");
       setMessages((prev) => [...prev, { role: "assistant", content: res.text }]);
+      recordInteraction();
     } catch (e) {
       setMessages(trimmed);
       setInput(text);
@@ -134,6 +136,7 @@ function DialogoPage() {
       const res = await contrastarFn({ data: { question: question.trim(), traditions: picks, language: lang } });
       if (!res.text?.trim()) throw new Error("empty");
       setContrast(res.text);
+      recordInteraction();
     } catch (e) {
       const cap = paywallFrom(e);
       if (cap) setPaywall(cap);
@@ -153,6 +156,7 @@ function DialogoPage() {
       const res = await confrontarFn({ data: { thesis: thesis.trim(), tradition: id, language: lang } });
       if (!res.text?.trim()) throw new Error("empty");
       setConfront(res.text);
+      recordInteraction();
     } catch (e) {
       const cap = paywallFrom(e);
       if (cap) setPaywall(cap);

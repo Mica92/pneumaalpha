@@ -145,3 +145,4 @@
 - [ ] Correo de invitación al segundo adulto
 - [x] Kionas Integral (US$14, Explora + Profundiza): catálogo, /planes con ahorro, avisos, permisos y pruebas
 - [x] `DODO_PRODUCT_INTEGRAL` guardado y precio verificado contra Dodo TEST
+- [x] Invitación a los planes para el plan gratuito cada 2 interacciones (cerrable, pestañas, Integral recomendado)

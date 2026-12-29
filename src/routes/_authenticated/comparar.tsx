@@ -1,3 +1,4 @@
+import { recordInteraction } from "@/lib/billing/upgrade-prompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SITE_URL } from "@/lib/site";
 import { canCompare, createGate, takeComparison, validSelection } from "@/lib/comparison-intent";
@@ -130,6 +131,7 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
           });
           setTurns(res.turns);
           track("comparison_completed", { seats: seats.length });
+          recordInteraction();
         } catch (e) {
           const cap = paywallFrom(e);
           if (cap) return setPaywall(cap);
@@ -182,6 +184,7 @@ function Comparison({ qid, raw }: { qid?: string; raw: string }) {
           },
         });
         setSynthesis(res.synthesis);
+        recordInteraction();
         track("synthesis_generated", { seats: seats.length });
       } catch (e) {
         const cap = paywallFrom(e);

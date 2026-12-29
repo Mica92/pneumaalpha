@@ -1,3 +1,4 @@
+import { recordInteraction } from "@/lib/billing/upgrade-prompt";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { classifyTheme } from "@/lib/topic-classifier";
 import { useChat } from "@ai-sdk/react";
@@ -255,6 +256,9 @@ function ChatBody({
   const { messages, sendMessage, status, error } = useChat({
     messages: initial,
     transport,
+    onFinish: ({ isError, isAbort }) => {
+      if (!isError && !isAbort) recordInteraction();
+    },
     onError: (err) => {
       if (paywallFrom(err)) return setRefused(true);
       console.error(err);
@@ -516,6 +520,7 @@ function ChatBody({
         },
       });
       if (kind === "insight") track("insight_saved", { philosopher });
+      recordInteraction();
       await refetchObjects();
       toast.success(
         lang === "es"

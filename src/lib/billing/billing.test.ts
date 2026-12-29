@@ -15,6 +15,7 @@ import {
   productMatchesPlan,
 } from "./plans";
 import { productIds } from "./dodo.server";
+import { countInteraction, isFreeTier, PROMPT_TABS, RECOMMENDED_PLAN } from "./upgrade-prompt";
 import { interpretEvent, signStandardWebhook, verifyStandardWebhook } from "./webhook.server";
 
 /** Every key of `want` is found, deeply, in `got`. */
@@ -214,5 +215,35 @@ describe("subscription events", () => {
 
   it("does not trust a user reference that is not an account id", () => {
     matches(read("subscription.active", { status: "active", metadata: { user_id: "1 OR 1=1" } }), { change: { userId: null } });
+  });
+});
+
+describe("plans invitation for the free tier", () => {
+  it("appears after the 2nd interaction and then every 2 (2nd, 4th, 6th, 8th)", () => {
+    const shown: number[] = [];
+    let count = 0;
+    for (let i = 0; i < 8; i += 1) {
+      const next = countInteraction(count);
+      count = next.count;
+      if (next.prompt) shown.push(count);
+    }
+    assert.deepEqual(shown, [2, 4, 6, 8]);
+    assert.deepEqual(countInteraction(Number.NaN), { count: 1, prompt: false });
+  });
+
+  it("never appears for anyone with a paid plan or institutional access", () => {
+    assert.equal(isFreeTier({ plans: [], institutional: false }), true);
+    for (const plan of Object.keys(PLANS)) assert.equal(isFreeTier({ plans: [plan], institutional: false }), false);
+    assert.equal(isFreeTier({ plans: [], institutional: true }), false);
+    assert.equal(isFreeTier(undefined), false);
+  });
+
+  it("offers every paid plan once, in two tabs, and recommends Kionas Integral", () => {
+    assert.deepEqual(PROMPT_TABS.map((t) => t.plans), [
+      ["explora", "profundiza", "integral"],
+      ["docente", "docente_plus", "familia", "familia_plus"],
+    ]);
+    assert.deepEqual(PROMPT_TABS.flatMap((t) => t.plans).sort(), Object.keys(PLANS).sort());
+    assert.equal(RECOMMENDED_PLAN, "integral");
   });
 });

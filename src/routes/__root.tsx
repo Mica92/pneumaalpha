@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Toaster } from "sonner";
+import { UpgradePrompt } from "@/components/upgrade-prompt";
 
 import { AuthProvider } from "@/hooks/use-auth";
 import { I18nProvider } from "@/lib/i18n";
@@ -173,6 +174,7 @@ function RootComponent() {
             <Outlet />
           </div>
           <MobileTabBar />
+          <UpgradePrompt />
           <Toaster theme="dark" position="top-center" />
         </AuthProvider>
       </I18nProvider>

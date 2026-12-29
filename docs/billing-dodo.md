@@ -35,6 +35,15 @@ Webhook a registrar en Dodo (modo de prueba), con los eventos `subscription.*`:
 - Acceso institucional (docente aprobado o administrador): sin cambios, equivale a todo.
 - Familia Plus: `/familia`. El segundo adulto entra con su propia cuenta; los historiales son privados y solo se comparten copias sin pauta de materiales.
 
+## Invitación a los planes (plan gratuito)
+
+- Solo para quien no tiene ningún plan ni acceso institucional (`isFreeTier`). Con cualquier plan activo no aparece nunca.
+- Aparece tras la 2.ª interacción y luego cada 2 (`countInteraction`); el contador se guarda en el navegador y sobrevive a recargas.
+- Cuentan: respuesta de un pensador, comparación o síntesis, diálogo/contraste/objeciones con corrientes, idea guardada, conexión pedida en el mapa y apertura de la guía de muestra.
+- Siempre se puede cerrar y seguir usando Kionas: es una invitación, no un límite de mensajes.
+- Pestañas «Individual» y «Docentes y familias»; Kionas Integral va marcado «Recomendado». Cada botón inicia el pago si la persona ya entró con Google; si no, lleva a `/planes`.
+- Reglas en `src/lib/billing/upgrade-prompt.ts`, ventana en `src/components/upgrade-prompt.tsx`.
+
 ## Verificado
 
 - Los ocho secretos fueron guardados por el propietario. Los seis productos se consultaron contra la API TEST y sus precios, moneda USD y periodicidad mensual coinciden con el catálogo.
