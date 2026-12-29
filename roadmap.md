@@ -140,6 +140,6 @@
 - [x] Pago autenticado, webhook firmado e idempotente, portal de cliente
 - [x] Docente / Docente Plus, Familia y segundo adulto con historiales privados
 - [x] Pruebas de reglas, permisos y aislamiento familiar
-- [ ] Añadir clave de prueba, secreto de webhook e ids de producto de Dodo (requiere al propietario)
+- [x] Clave de prueba, secreto de webhook e ids de producto guardados; seis precios mensuales USD verificados
 - [ ] Probar compra, suspensión y cancelación reales en modo de prueba (requiere lo anterior)
 - [ ] Correo de invitación al segundo adulto

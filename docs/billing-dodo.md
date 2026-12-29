@@ -16,7 +16,7 @@ Estado al 2026-12-29. Nada de esto está publicado y no hay cobros reales: el c�
 
 Reglas en `src/lib/billing/plans.ts` (con pruebas en `billing.test.ts`).
 
-## Configuración pendiente (Project Settings → Secrets)
+## Configuración guardada (Project Settings → Secrets)
 
 - `DODO_PAYMENTS_API_KEY`: clave de API de **modo de prueba**.
 - `DODO_PAYMENTS_WEBHOOK_KEY`: secreto de firma del webhook de prueba.
@@ -35,6 +35,8 @@ Webhook a registrar en Dodo (modo de prueba), con los eventos `subscription.*`:
 - Familia Plus: `/familia`. El segundo adulto entra con su propia cuenta; los historiales son privados y solo se comparten copias sin pauta de materiales.
 
 ## Verificado
+
+- Los ocho secretos fueron guardados por el propietario. Los seis productos se consultaron contra la API TEST y sus precios, moneda USD y periodicidad mensual coinciden con el catálogo.
 
 - 18 pruebas de reglas (precios, periodicidad, permisos, firma, compra, suspensión, cancelación).
 - Prueba en la base de datos con datos temporales no guardados: aislamiento familiar, historiales privados, nadie puede darse un plan, suspensión cierra el acceso de ambos adultos, evento antiguo ignorado.
