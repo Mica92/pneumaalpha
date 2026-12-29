@@ -134,3 +134,12 @@
 - [x] P3 Validar y ajustar profundidad contextual compartida
 - [x] P4 Verificar rigor, filtros, conteos y accesibilidad
 - [x] P5 Ejecutar pruebas y recorridos reales en escritorio y móvil; documentar límites (docs/philosophical-expansion.md)
+
+# Planes y Dodo Payments (modo de prueba)
+- [x] Catálogo de 7 planes, permisos por función y avisos contextuales
+- [x] Pago autenticado, webhook firmado e idempotente, portal de cliente
+- [x] Docente / Docente Plus, Familia y segundo adulto con historiales privados
+- [x] Pruebas de reglas, permisos y aislamiento familiar
+- [ ] Añadir clave de prueba, secreto de webhook e ids de producto de Dodo (requiere al propietario)
+- [ ] Probar compra, suspensión y cancelación reales en modo de prueba (requiere lo anterior)
+- [ ] Correo de invitación al segundo adulto

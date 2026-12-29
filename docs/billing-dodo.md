@@ -1,0 +1,49 @@
+# Planes y Dodo Payments (solo modo de prueba)
+
+Estado al 2026-12-29. Nada de esto está publicado y no hay cobros reales: el código solo habla con la API de prueba de Dodo.
+
+## Catálogo (mensual, USD)
+
+| Plan | Precio | Abre |
+| --- | --- | --- |
+| Gratis | 0 | Sin tarjeta ni límite de mensajes; diálogo completo con Platón, Aristóteles y Kant; historial; una comparación; una conexión en el mapa personal; guía de muestra (`/muestra`) |
+| Explora | 9 | Catálogo completo; diálogo con corrientes |
+| Profundiza | 9 | Comparaciones sin límite eligiendo pensadores; objeciones; mapa personal sin límite |
+| Docente | 18 | Kionas Docente: guías, mapas, analizador, fuentes, investigación, exportación |
+| Docente Plus | 25 | Docente + rúbricas, evaluaciones, clases y programas |
+| Familia | 24 | Explora + Docente |
+| Familia Plus | 38 | Explora + Profundiza + Docente Plus + segundo adulto |
+
+Reglas en `src/lib/billing/plans.ts` (con pruebas en `billing.test.ts`).
+
+## Configuración pendiente (Project Settings → Secrets)
+
+- `DODO_PAYMENTS_API_KEY`: clave de API de **modo de prueba**.
+- `DODO_PAYMENTS_WEBHOOK_KEY`: secreto de firma del webhook de prueba.
+- `DODO_PRODUCT_EXPLORA`, `DODO_PRODUCT_PROFUNDIZA`, `DODO_PRODUCT_DOCENTE`, `DODO_PRODUCT_DOCENTE_PLUS`, `DODO_PRODUCT_FAMILIA`, `DODO_PRODUCT_FAMILIA_PLUS`: un producto de suscripción mensual en USD por plan. Explora y Profundiza deben ser dos productos distintos; si dos planes comparten id, ninguno se vende.
+
+Webhook a registrar en Dodo (modo de prueba), con los eventos `subscription.*`:
+`https://project--090064a4-66b6-4733-9de3-e3a3a961c83f-dev.lovable.app/api/public/payments/dodo/webhook`
+
+## Cómo funciona
+
+- Compra: `startCheckout` exige sesión de Google, confirma con Dodo que el producto cobra exactamente el precio del catálogo, mensual y en USD, y crea la sesión de pago.
+- Webhook: firma Standard Webhooks sobre el cuerpo sin procesar, tolerancia de 5 minutos, cada entrega se registra una vez (`billing_webhook_events`) y un evento más antiguo nunca pisa a uno más reciente. El plan sale del producto cobrado, nunca de los metadatos.
+- Acceso: solo `active` y `past_due` abren funciones. `on_hold`, `paused`, `canceled`, `expired` y `failed` las cierran; historial, mapa y materiales se conservan.
+- Portal de cliente: `openBillingPortal` desde `/planes`.
+- Acceso institucional (docente aprobado o administrador): sin cambios, equivale a todo.
+- Familia Plus: `/familia`. El segundo adulto entra con su propia cuenta; los historiales son privados y solo se comparten copias sin pauta de materiales.
+
+## Verificado
+
+- 18 pruebas de reglas (precios, periodicidad, permisos, firma, compra, suspensión, cancelación).
+- Prueba en la base de datos con datos temporales no guardados: aislamiento familiar, historiales privados, nadie puede darse un plan, suspensión cierra el acceso de ambos adultos, evento antiguo ignorado.
+- Navegador, visitante sin plan: `/planes`, `/muestra`, Kant abierto, Nietzsche con aviso de Explora, primera comparación gratis y segunda con aviso de Profundiza.
+
+## Falta
+
+- Compra, suspensión y cancelación reales contra Dodo en modo de prueba (requiere los secretos y los productos).
+- Confirmar en esa prueba que Dodo copia `metadata.user_id` de la sesión de pago a la suscripción.
+- Correo de invitación al segundo adulto (hoy acepta entrando en `/familia`).
+- `/conocimiento`, Modo Sócrates, Oráculo, análisis y lente siguen abiertos para todos: no estaban en el catálogo.
+- Antes de cobros reales: borrar suscripciones de prueba, añadir el entorno real al código y revisar textos legales.
