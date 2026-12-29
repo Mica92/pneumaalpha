@@ -10,6 +10,7 @@ export const DODO_ENVIRONMENT = "test_mode" as const;
 export const PRODUCT_ENV: Record<PlanKey, string> = {
   explora: "DODO_PRODUCT_EXPLORA",
   profundiza: "DODO_PRODUCT_PROFUNDIZA",
+  integral: "DODO_PRODUCT_INTEGRAL",
   docente: "DODO_PRODUCT_DOCENTE",
   docente_plus: "DODO_PRODUCT_DOCENTE_PLUS",
   familia: "DODO_PRODUCT_FAMILIA",

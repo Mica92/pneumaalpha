@@ -9,6 +9,7 @@ Estado al 2026-12-29. Nada de esto está publicado y no hay cobros reales: el c�
 | Gratis | 0 | Sin tarjeta ni límite de mensajes; diálogo completo con Platón, Aristóteles y Kant; historial; una comparación; una conexión en el mapa personal; guía de muestra (`/muestra`) |
 | Explora | 9 | Catálogo completo; diálogo con corrientes |
 | Profundiza | 9 | Comparaciones sin límite eligiendo pensadores; objeciones; mapa personal sin límite |
+| Kionas Integral | 14 | Unión exacta de Explora y Profundiza, sin Docente. En `/planes` muestra un ahorro del 22,2 % frente a US$18 (suma de ambos precios) |
 | Docente | 18 | Kionas Docente: guías, mapas, analizador, fuentes, investigación, exportación |
 | Docente Plus | 25 | Docente + rúbricas, evaluaciones, clases y programas |
 | Familia | 24 | Explora + Docente |
@@ -20,7 +21,7 @@ Reglas en `src/lib/billing/plans.ts` (con pruebas en `billing.test.ts`).
 
 - `DODO_PAYMENTS_API_KEY`: clave de API de **modo de prueba**.
 - `DODO_PAYMENTS_WEBHOOK_KEY`: secreto de firma del webhook de prueba.
-- `DODO_PRODUCT_EXPLORA`, `DODO_PRODUCT_PROFUNDIZA`, `DODO_PRODUCT_DOCENTE`, `DODO_PRODUCT_DOCENTE_PLUS`, `DODO_PRODUCT_FAMILIA`, `DODO_PRODUCT_FAMILIA_PLUS`: un producto de suscripción mensual en USD por plan. Explora y Profundiza deben ser dos productos distintos; si dos planes comparten id, ninguno se vende.
+- `DODO_PRODUCT_EXPLORA`, `DODO_PRODUCT_PROFUNDIZA`, `DODO_PRODUCT_INTEGRAL` (**pendiente de guardar**), `DODO_PRODUCT_DOCENTE`, `DODO_PRODUCT_DOCENTE_PLUS`, `DODO_PRODUCT_FAMILIA`, `DODO_PRODUCT_FAMILIA_PLUS`: un producto de suscripción mensual en USD por plan. Explora y Profundiza deben ser dos productos distintos; si dos planes comparten id, ninguno se vende.
 
 Webhook a registrar en Dodo (modo de prueba), con los eventos `subscription.*`:
 `https://project--090064a4-66b6-4733-9de3-e3a3a961c83f-dev.lovable.app/api/public/payments/dodo/webhook`
@@ -42,7 +43,11 @@ Webhook a registrar en Dodo (modo de prueba), con los eventos `subscription.*`:
 - Prueba en la base de datos con datos temporales no guardados: aislamiento familiar, historiales privados, nadie puede darse un plan, suspensión cierra el acceso de ambos adultos, evento antiguo ignorado.
 - Navegador, visitante sin plan: `/planes`, `/muestra`, Kant abierto, Nietzsche con aviso de Explora, primera comparación gratis y segunda con aviso de Profundiza.
 
+- Kionas Integral (2026-12-29): 5 pruebas nuevas (unión exacta Explora + Profundiza sin Docente, US$14, ahorro 22,2 %, producto propio, compra y cancelación); prueba temporal no guardada en la base de datos: activo abre el mapa personal y no abre Docente, suspendido y cancelado lo cierran; `/planes` comprobado en el navegador. Sin compra real: falta el id del producto.
+
 ## Falta
+
+- Guardar `DODO_PRODUCT_INTEGRAL` (producto de prueba propio, US$14 mensual). Hasta entonces el botón de Kionas Integral queda desactivado.
 
 - Compra, suspensión y cancelación reales contra Dodo en modo de prueba (requiere los secretos y los productos).
 - Confirmar en esa prueba que Dodo copia `metadata.user_id` de la sesión de pago a la suscripción.

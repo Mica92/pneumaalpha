@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { lovable } from "@/integrations/lovable";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { openBillingPortal, startCheckout } from "@/lib/billing/billing.functions";
-import { FREE_FEATURES, formatPrice, PLANS, type PlanKey } from "@/lib/billing/plans";
+import { bundleSaving, FREE_FEATURES, formatPrice, INTEGRAL_PARTS, PLANS, type PlanKey } from "@/lib/billing/plans";
 import { billingErrorText, useBilling } from "@/lib/billing/use-billing";
 
 export const Route = createFileRoute("/_authenticated/planes")({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/planes")({
       {
         name: "description",
         content:
-          "Planes de Kionas: empieza gratis con Platón, Aristóteles y Kant, y elige Explora, Profundiza, Docente o Familia cuando quieras ir más lejos.",
+          "Planes de Kionas: empieza gratis con Platón, Aristóteles y Kant, y elige Explora, Profundiza, Kionas Integral, Docente o Familia cuando quieras ir más lejos.",
       },
       { property: "og:title", content: `Planes — ${SITE_NAME}` },
       {
@@ -90,7 +90,10 @@ function PlansPage() {
   const active = (plan: PlanKey) => state?.subscriptions.find((s) => s.plan === plan);
   const viaFamily = (plan: PlanKey) => Boolean(state?.plans.includes(plan)) && !active(plan);
 
-  const card = (key: PlanKey) => {
+  const saving = bundleSaving("integral", INTEGRAL_PARTS);
+  const savingText = saving.percent.toLocaleString(es ? "es" : "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  const card = (key: PlanKey, note?: string) => {
     const plan = PLANS[key];
     const sub = active(key);
     const purchasable = state?.checkout.purchasable.includes(key) ?? false;
@@ -102,6 +105,11 @@ function PlansPage() {
           <span className="ml-1 text-small text-muted-foreground">/{es ? "mes" : "month"}</span>
         </p>
         <p className="mt-2 text-small text-muted-foreground">{plan.tagline[lang]}</p>
+        {note && (
+          <p data-testid={`plan-${key}-saving`} className="mt-3 text-small text-primary">
+            {note}
+          </p>
+        )}
         <ul className="mt-5 flex-1 space-y-2 text-small leading-relaxed text-foreground">
           {plan.features.map((f) => (
             <li key={f.es} className="flex gap-2">
@@ -231,6 +239,14 @@ function PlansPage() {
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             {card("explora")}
             {card("profundiza")}
+          </div>
+          <div className="mt-5">
+            {card(
+              "integral",
+              es
+                ? `Ahorra ${savingText} % frente a ${formatPrice(saving.sumCents)}, la suma de los precios de Explora y Profundiza.`
+                : `Save ${savingText}% against ${formatPrice(saving.sumCents)}, the sum of the Explore and Deepen prices.`,
+            )}
           </div>
         </section>
 

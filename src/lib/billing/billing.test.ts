@@ -4,10 +4,12 @@ import {
   canDialogueWith,
   capabilitiesFor,
   docenteTier,
+  bundleSaving,
   FREE_THINKERS,
   grantsAccess,
   paywallError,
   paywallFrom,
+  INTEGRAL_PARTS,
   PLANS,
   plansWith,
   productMatchesPlan,
@@ -24,7 +26,7 @@ function matches(got: unknown, want: unknown): void {
 }
 
 const USER = "7b1f0c7e-3a52-4b8e-9a53-0d6a5f2c9e11";
-const PRODUCTS = { pdt_explora: "explora", pdt_profundiza: "profundiza", pdt_fplus: "familia_plus" } as const;
+const PRODUCTS = { pdt_explora: "explora", pdt_profundiza: "profundiza", pdt_integral: "integral", pdt_fplus: "familia_plus" } as const;
 
 const subEvent = (type: string, data: Record<string, unknown>) => ({
   type,
@@ -44,7 +46,7 @@ const subEvent = (type: string, data: Record<string, unknown>) => ({
 describe("catalogue", () => {
   it("charges the monthly USD prices the owner set", () => {
     const prices = Object.fromEntries(Object.values(PLANS).map((p) => [p.key, p.priceCents]));
-    assert.deepEqual(prices, { explora: 900, profundiza: 900, docente: 1800, docente_plus: 2500, familia: 2400, familia_plus: 3800 });
+    assert.deepEqual(prices, { explora: 900, profundiza: 900, integral: 1400, docente: 1800, docente_plus: 2500, familia: 2400, familia_plus: 3800 });
     for (const p of Object.values(PLANS)) assert.deepEqual([p.currency, p.interval], ["USD", "Month"]);
   });
 
@@ -78,6 +80,38 @@ describe("permissions", () => {
     assert.deepEqual(capabilitiesFor(["explora"], false).sort(), ["catalog", "connections"]);
     assert.deepEqual(capabilitiesFor(["profundiza"], false).sort(), ["contrast", "map_evolution", "objections"]);
     assert.equal(canDialogueWith(capabilitiesFor(["profundiza"], false), "nietzsche"), false);
+  });
+
+  it("Kionas Integral is exactly Explora + Profundiza, without Docente", () => {
+    const integral = capabilitiesFor(["integral"], false).sort();
+    assert.deepEqual(integral, capabilitiesFor(["explora", "profundiza"], false).sort());
+    assert.deepEqual(integral, ["catalog", "connections", "contrast", "map_evolution", "objections"]);
+    assert.equal(docenteTier(integral), "none");
+    assert.equal(canDialogueWith(integral, "nietzsche"), true);
+  });
+
+  it("Kionas Integral costs US$14 and saves 22.2% against the US$18 sum", () => {
+    assert.equal(PLANS.integral.priceCents, 1400);
+    assert.deepEqual(bundleSaving("integral", INTEGRAL_PARTS), { sumCents: 1800, percent: 22.2 });
+  });
+
+  it("paywalls for Explora and Profundiza features also suggest Kionas Integral", () => {
+    assert.deepEqual(plansWith("catalog").slice(0, 2), ["explora", "integral"]);
+    for (const cap of ["contrast", "objections", "map_evolution"] as const) {
+      assert.deepEqual(plansWith(cap).slice(0, 2), ["profundiza", "integral"]);
+    }
+    assert.equal(plansWith("docente").includes("integral"), false);
+    assert.equal(plansWith("docente_plus").includes("integral"), false);
+  });
+
+  it("Kionas Integral is its own provider product at 1400 cents monthly", () => {
+    assert.deepEqual(productIds({ DODO_PRODUCT_INTEGRAL: "pdt_i", DODO_PRODUCT_EXPLORA: "pdt_a" }), { explora: "pdt_a", integral: "pdt_i" });
+    assert.deepEqual(productIds({ DODO_PRODUCT_INTEGRAL: "pdt_a", DODO_PRODUCT_EXPLORA: "pdt_a" }), {});
+    assert.deepEqual(productIds({}), {});
+    const price = { type: "recurring_price", price: 1400, currency: "USD", payment_frequency_count: 1, payment_frequency_interval: "Month" };
+    assert.equal(productMatchesPlan("integral", { is_recurring: true, price }), true);
+    assert.equal(productMatchesPlan("integral", { is_recurring: true, price: { ...price, price: 1800 } }), false);
+    assert.equal(productMatchesPlan("explora", { is_recurring: true, price }), false);
   });
 
   it("Docente and Docente Plus differ by rubrics, assessments and sequences", () => {
@@ -142,6 +176,14 @@ describe("subscription events", () => {
     const r = read("subscription.active", { status: "active" });
     matches(r, { kind: "subscription", change: { userId: USER, plan: "explora", status: "active", subscriptionId: "sub_1", customerId: "cus_1", cancelAtPeriodEnd: false } });
     if (r.kind === "subscription") assert.equal(grantsAccess(r.change.status), true);
+  });
+
+  it("purchase and cancellation of Kionas Integral follow the charged product", () => {
+    const on = read("subscription.active", { status: "active", product_id: "pdt_integral" });
+    matches(on, { kind: "subscription", change: { plan: "integral", status: "active" } });
+    const off = read("subscription.cancelled", { status: "cancelled", product_id: "pdt_integral" });
+    matches(off, { kind: "subscription", change: { plan: "integral", status: "canceled" } });
+    if (off.kind === "subscription") assert.equal(grantsAccess(off.change.status), false);
   });
 
   it("never takes the plan from metadata", () => {

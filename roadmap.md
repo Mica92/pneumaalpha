@@ -143,3 +143,5 @@
 - [x] Clave de prueba, secreto de webhook e ids de producto guardados; seis precios mensuales USD verificados
 - [ ] Probar compra, suspensión y cancelación reales en modo de prueba (requiere lo anterior)
 - [ ] Correo de invitación al segundo adulto
+- [x] Kionas Integral (US$14, Explora + Profundiza): catálogo, /planes con ahorro, avisos, permisos y pruebas
+- [ ] Guardar `DODO_PRODUCT_INTEGRAL` (lo aporta el propietario) y verificar su precio contra Dodo TEST

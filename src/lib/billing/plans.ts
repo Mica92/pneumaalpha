@@ -4,8 +4,8 @@
  */
 export type L = { es: string; en: string };
 
-export type PlanKey = "explora" | "profundiza" | "docente" | "docente_plus" | "familia" | "familia_plus";
-export const PLAN_KEYS: PlanKey[] = ["explora", "profundiza", "docente", "docente_plus", "familia", "familia_plus"];
+export type PlanKey = "explora" | "profundiza" | "integral" | "docente" | "docente_plus" | "familia" | "familia_plus";
+export const PLAN_KEYS: PlanKey[] = ["explora", "profundiza", "integral", "docente", "docente_plus", "familia", "familia_plus"];
 
 export type Capability =
   | "catalog" // dialogue with every thinker
@@ -64,6 +64,19 @@ export const PLANS: Record<PlanKey, Plan> = {
       { es: "Evolución de tu mapa personal", en: "The evolution of your personal map" },
     ],
     capabilities: PROFUNDIZA,
+  },
+  integral: {
+    key: "integral",
+    priceCents: 1400,
+    currency: "USD",
+    interval: "Month",
+    name: { es: "Kionas Integral", en: "Kionas Integral" },
+    tagline: { es: "Descubre con quién pensar y profundiza, en un solo plan.", en: "Discover who to think with and go deeper, in one plan." },
+    features: [
+      { es: "Todo lo de Explora", en: "Everything in Explore" },
+      { es: "Todo lo de Profundiza", en: "Everything in Deepen" },
+    ],
+    capabilities: [...EXPLORA, ...PROFUNDIZA],
   },
   docente: {
     key: "docente",
@@ -158,6 +171,14 @@ export function canDialogueWith(caps: readonly Capability[], thinker: string): b
 export function docenteTier(caps: readonly Capability[]): "none" | "base" | "plus" {
   return caps.includes("docente_plus") ? "plus" : caps.includes("docente") ? "base" : "none";
 }
+
+/** How much cheaper a bundle is than the summed catalogue prices of the plans it joins, as a percentage with one decimal. */
+export function bundleSaving(bundle: PlanKey, parts: readonly PlanKey[]): { sumCents: number; percent: number } {
+  const sumCents = parts.reduce((n, k) => n + PLANS[k].priceCents, 0);
+  const percent = sumCents > 0 ? Math.round(((sumCents - PLANS[bundle].priceCents) / sumCents) * 1000) / 10 : 0;
+  return { sumCents, percent };
+}
+export const INTEGRAL_PARTS: PlanKey[] = ["explora", "profundiza"];
 
 /** Cheapest plans first: the ones a paywall should suggest for a capability. */
 export function plansWith(cap: Capability): PlanKey[] {
